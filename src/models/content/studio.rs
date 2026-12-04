@@ -1,0 +1,31 @@
+use laravel::{
+    model::{BelongsToMany, MorphMany, model},
+    time::Timestamp,
+};
+
+use crate::{
+    models::content::{Anime, Image, Resource, anime_studios::AnimeStudioPivot},
+    search::documents::StudioDocument,
+};
+
+#[model(table = "studios", morph = "studio", searchable(document = StudioDocument))]
+pub struct Studio {
+    #[key]
+    #[column("studio_id")]
+    pub id: u64,
+    pub slug: String,
+    pub name: String,
+    #[default]
+    pub created_at: Timestamp,
+    #[default]
+    pub updated_at: Timestamp,
+
+    #[morph_many(Image::imageable)]
+    pub images: MorphMany<Image>,
+
+    #[morph_many(Resource::resourceable)]
+    pub resources: MorphMany<Resource>,
+
+    #[belongs_to_many(foreign_join_key = "studio_id", related_join_key = "anime_id")]
+    pub anime: BelongsToMany<Anime, AnimeStudioPivot>,
+}

@@ -1,0 +1,32 @@
+use std::collections::HashMap;
+
+use async_graphql::dataloader::Loader;
+use laravel::model::MorphType;
+
+use crate::models::content::{Anime, Image};
+
+pub struct AnimeImagesLoader {}
+
+impl Loader<u64> for AnimeImagesLoader {
+    type Value = Vec<Image>;
+    type Error = laravel::Error;
+
+    async fn load(&self, keys: &[u64]) -> Result<HashMap<u64, Self::Value>, Self::Error> {
+        let models = Image::query()
+            .filter(Image::imageable_type.eq(MorphType::of::<Anime>()))
+            .filter(Image::imageable_id.is_in(keys))
+            .get()
+            .await?;
+
+        let mut result: HashMap<u64, Self::Value> = HashMap::new();
+
+        for model in models {
+            result
+                .entry(model.imageable_id.unwrap_or_default())
+                .or_default()
+                .push(model);
+        }
+
+        Ok(result)
+    }
+}

@@ -1,0 +1,61 @@
+use laravel::auth::{Access, policy};
+use laravel::time::Dates;
+
+use crate::models::admin::Announcement;
+use crate::models::auth::{Roles, User};
+use crate::policies::has_any_role;
+
+pub struct AnnouncementPolicy;
+
+#[policy]
+impl AnnouncementPolicy {
+    pub fn view_any(_user: Option<&User>) -> Access {
+        Access::allow()
+    }
+
+    pub fn view(_user: Option<&User>, announcement: &Announcement) -> Access {
+        if let Some(start_at) = &announcement.start_at {
+            if start_at.is_future() {
+                return Access::deny_as_not_found();
+            }
+        }
+
+        if let Some(end_at) = &announcement.end_at {
+            if end_at.is_past() {
+                return Access::deny_as_not_found();
+            }
+        }
+
+        Access::allow()
+    }
+
+    pub fn create(user: &User) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Admin]);
+
+        if has_role {
+            return Access::allow();
+        }
+
+        Access::deny_with_status(403)
+    }
+
+    pub fn update(user: &User, _announcement: &Announcement) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Admin]);
+
+        if has_role {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+
+    pub fn delete(user: &User, _announcement: &Announcement) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Admin]);
+
+        if has_role {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+}

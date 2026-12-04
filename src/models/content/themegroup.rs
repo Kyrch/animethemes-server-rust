@@ -1,0 +1,22 @@
+use laravel::{
+    model::{HasMany, model},
+    time::Timestamp,
+};
+
+use crate::models::content::Theme;
+
+#[model(table = "groups")]
+pub struct ThemeGroup {
+    #[key]
+    #[column("group_id")]
+    pub id: u64,
+    pub name: String,
+    pub slug: String,
+    #[default]
+    pub created_at: Timestamp,
+    #[default]
+    pub updated_at: Timestamp,
+
+    #[has_many(foreign_key = "group_id")]
+    pub themes: HasMany<Theme>,
+}

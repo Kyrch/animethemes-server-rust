@@ -1,0 +1,28 @@
+use laravel::{
+    model::{HasMany, MorphMany, model},
+    time::Timestamp,
+};
+
+use crate::{
+    models::content::{Resource, Theme},
+    search::documents::SongDocument,
+};
+
+#[model(table = "songs", searchable(document = SongDocument))]
+pub struct Song {
+    #[key]
+    #[column("song_id")]
+    pub id: u64,
+    pub title: Option<String>,
+    pub title_native: Option<String>,
+    #[default]
+    pub created_at: Timestamp,
+    #[default]
+    pub updated_at: Timestamp,
+
+    #[has_many(foreign_key = "song_id")]
+    pub themes: HasMany<Theme>,
+
+    #[morph_many(Resource::resourceable)]
+    pub resources: MorphMany<Resource>,
+}

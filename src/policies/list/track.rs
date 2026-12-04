@@ -1,0 +1,79 @@
+use laravel::auth::{Access, policy};
+
+use crate::enums::list::PlaylistVisibility;
+use crate::models::auth::{Roles, Sanctions, User};
+use crate::models::list::Playlist;
+use crate::policies::{get_sanction, has_any_role};
+
+pub struct PlaylistTrackPolicy;
+
+#[policy]
+impl PlaylistTrackPolicy {
+    fn before(user: &User, ability: &str) -> Option<bool> {
+        if matches!(ability, "create" | "update" | "delete") {
+            if get_sanction(&user.sanctions, &[Sanctions::PlaylistManagement]).is_some() {
+                return Some(false);
+            }
+        }
+
+        None
+    }
+
+    pub fn view_any(user: Option<&User>, playlist: &Playlist) -> Access {
+        if playlist.visibility == PlaylistVisibility::Public || playlist.visibility == PlaylistVisibility::Unlisted {
+            return Access::allow();
+        }
+
+        if let Some(user) = user
+            && playlist.user_id == user.id
+        {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+
+    pub fn view(user: Option<&User>, playlist: &Playlist) -> Access {
+        if playlist.visibility == PlaylistVisibility::Public || playlist.visibility == PlaylistVisibility::Unlisted {
+            return Access::allow();
+        }
+
+        if let Some(user) = user
+            && playlist.user_id == user.id
+        {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+
+    pub fn create(user: &User, playlist: &Playlist) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Verified]);
+
+        if has_role && playlist.user_id == user.id {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+
+    pub fn update(user: &User, playlist: &Playlist) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Verified]);
+
+        if has_role && playlist.user_id == user.id {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+
+    pub fn delete(user: &User, playlist: &Playlist) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Verified]);
+
+        if has_role && playlist.user_id == user.id {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+}

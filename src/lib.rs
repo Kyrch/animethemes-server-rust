@@ -1,0 +1,100 @@
+#![recursion_limit = "256"]
+
+pub mod actions;
+mod app;
+pub mod auth;
+pub mod config;
+mod console;
+pub mod enums;
+pub mod events;
+pub mod features;
+pub mod graphql;
+pub mod http;
+pub mod listeners;
+pub mod macros;
+pub mod models;
+pub mod policies;
+pub mod routes;
+pub mod rules;
+pub mod search;
+#[path = "../database/seeders/mod.rs"]
+pub mod seeders;
+pub mod testing;
+pub mod traits;
+
+pub use app::{configure, create};
+use laravel::{
+    http::{IntoResponse, Response, StatusCode},
+    validation::InvalidInput,
+};
+
+#[derive(Debug, thiserror::Error)]
+pub enum AppError {
+    #[error("Unauthenticated")]
+    Unauthenticated,
+    #[error("Unauthorized")]
+    Unauthorized,
+    #[error("Validation")]
+    Validation(#[from] InvalidInput),
+    #[error("Forbidden")]
+    Forbidden,
+    #[error("Not Found")]
+    NotFound,
+    #[error("{0}")]
+    ForbiddenWithMessage(String),
+    #[error("Too Many Requests")]
+    RateLimitingExceeded,
+    #[error("Internal server error")]
+    Database(laravel::Error),
+    #[error("Internal server error")]
+    Internal(laravel::Error),
+}
+
+impl From<laravel::Error> for AppError {
+    fn from(error: laravel::Error) -> Self {
+        Self::Database(error)
+    }
+}
+
+impl AppError {
+    pub fn internal<E>(error: E) -> Self
+    where
+        E: Into<laravel::Error>,
+    {
+        let error = error.into();
+
+        tracing::error!(
+            error = %format!("{error:#}"),
+            "internal server error"
+        );
+
+        Self::Internal(error)
+    }
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        match self {
+            AppError::Unauthenticated => (StatusCode::UNAUTHORIZED, "Unauthenticated").into_response(),
+            AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "Unauthorized").into_response(),
+            AppError::Forbidden => (StatusCode::FORBIDDEN, "Forbidden").into_response(),
+            AppError::ForbiddenWithMessage(message) => (StatusCode::FORBIDDEN, message).into_response(),
+            AppError::NotFound => (StatusCode::NOT_FOUND, "Not Found").into_response(),
+            AppError::Validation(_) => (StatusCode::UNPROCESSABLE_ENTITY, "Validation error").into_response(),
+            AppError::RateLimitingExceeded => (StatusCode::TOO_MANY_REQUESTS, "Too Many Requests").into_response(),
+            AppError::Database(error) => {
+                tracing::error!(error = ?error, "database error");
+
+                (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
+            }
+            AppError::Internal(error) => {
+                tracing::error!(
+                    error = %format!("{error:#}"),
+                    "internal error"
+                );
+
+                (StatusCode::INTERNAL_SERVER_ERROR, "Internal server error").into_response()
+            }
+        }
+    }
+}

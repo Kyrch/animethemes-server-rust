@@ -1,0 +1,39 @@
+use laravel::{
+    model::{BelongsTo, BelongsToMany, MorphMany, model},
+    time::Timestamp,
+};
+
+use crate::{
+    models::content::{Resource, Theme, Video, entry_videos::EntryVideoPivot},
+    search::documents::EntryDocument,
+};
+
+#[model(table = "entries", searchable(document = EntryDocument))]
+pub struct Entry {
+    #[key]
+    #[column("entry_id")]
+    pub id: u64,
+    pub theme_id: u64,
+    pub episodes: Option<String>,
+    pub favorites_count: i32,
+    pub notes: Option<String>,
+    #[default]
+    pub nsfw: bool,
+    #[default]
+    pub spoiler: bool,
+    pub tracks_count: i32,
+    pub version: i32,
+    #[default]
+    pub created_at: Timestamp,
+    #[default]
+    pub updated_at: Timestamp,
+
+    #[belongs_to(foreign_key = "theme_id")]
+    pub theme: BelongsTo<Theme>,
+
+    #[morph_many(Resource::resourceable)]
+    pub resources: MorphMany<Resource>,
+
+    #[belongs_to_many(foreign_join_key = "entry_id", related_join_key = "video_id")]
+    pub videos: BelongsToMany<Video, EntryVideoPivot>,
+}

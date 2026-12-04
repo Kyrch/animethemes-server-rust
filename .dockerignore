@@ -1,0 +1,20 @@
+target
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+.git
+.gitignore
+.github
+.env
+.env.*
+*.sql
+*.sqlite
+README.md
+.rustfmt.toml
+
+# Storage
+storage/audios
+storage/images
+storage/videos
+storage/dumps
+storage/scripts

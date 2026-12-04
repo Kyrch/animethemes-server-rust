@@ -1,0 +1,48 @@
+use laravel::auth::{Access, policy};
+
+use crate::models::auth::{Roles, User};
+use crate::models::content::Synonym;
+use crate::policies::has_any_role;
+
+pub struct SynonymPolicy;
+
+#[policy]
+impl SynonymPolicy {
+    pub fn view_any(_user: Option<&User>) -> Access {
+        Access::allow()
+    }
+
+    pub fn view(_user: Option<&User>, _synonym: &Synonym) -> Access {
+        Access::allow()
+    }
+
+    pub fn create(user: &User) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Admin]);
+
+        if has_role {
+            return Access::allow();
+        }
+
+        Access::deny_with_status(403)
+    }
+
+    pub fn update(user: &User, _synonym: &Synonym) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Admin]);
+
+        if has_role {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+
+    pub fn delete(user: &User, _synonym: &Synonym) -> Access {
+        let has_role = has_any_role(&user.roles, &[Roles::Admin]);
+
+        if has_role {
+            return Access::allow();
+        }
+
+        Access::deny_as_not_found()
+    }
+}

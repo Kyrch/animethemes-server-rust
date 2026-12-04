@@ -1,0 +1,86 @@
+use laravel::prelude::*;
+use laravel::{
+    model::{BelongsTo, BelongsToMany, HasOne, model},
+    time::Timestamp,
+};
+
+use crate::{
+    enums::{
+        LocalizedEnum,
+        content::{VideoOverlap, VideoSource},
+    },
+    http::handlers::streams,
+    models::content::{Audio, Entry, VideoScript, entry_videos::EntryVideoPivot},
+    search::documents::VideoDocument,
+};
+
+#[model(table = "videos", searchable(document = VideoDocument))]
+pub struct Video {
+    #[key]
+    #[column("video_id")]
+    pub id: u64,
+    pub audio_id: Option<u64>,
+    pub basename: String,
+    pub filename: String,
+    #[default]
+    pub lyrics: bool,
+    pub mimetype: String,
+    #[default]
+    pub nc: bool,
+    pub overlap: VideoOverlap,
+    pub path: String,
+    pub resolution: Option<i32>,
+    pub size: Option<i32>,
+    pub source: Option<VideoSource>,
+    #[default]
+    pub subbed: bool,
+    #[default]
+    pub uncen: bool,
+    #[default]
+    pub created_at: Timestamp,
+    #[default]
+    pub updated_at: Timestamp,
+
+    #[belongs_to(foreign_key = "audio_id")]
+    pub audio: BelongsTo<Option<Audio>>,
+
+    #[has_one]
+    pub video_script: HasOne<VideoScript>,
+
+    #[belongs_to_many(foreign_join_key = "video_id", related_join_key = "entry_id")]
+    pub entries: BelongsToMany<Entry, EntryVideoPivot>,
+}
+
+impl Video {
+    pub fn link(&self) -> laravel::Result<String> {
+        route!(streams::video_stream::show, basename = self.basename.as_str())
+    }
+
+    pub fn tags(&self) -> String {
+        let mut tags: Vec<String> = Vec::new();
+
+        if self.nc {
+            tags.push("NC".to_string());
+        }
+
+        if let Some(source) = self.source {
+            if matches!(source, VideoSource::BD | VideoSource::DVD) {
+                tags.push(source.localize().to_string());
+            }
+        }
+
+        if let Some(resolution) = self.resolution {
+            if resolution != 720 {
+                tags.push(resolution.to_string());
+            }
+        }
+
+        if self.subbed {
+            tags.push("Subbed".to_string());
+        } else if self.lyrics {
+            tags.push("Lyrics".to_string());
+        }
+
+        tags.join("")
+    }
+}
