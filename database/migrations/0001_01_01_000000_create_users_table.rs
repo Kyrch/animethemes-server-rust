@@ -1,6 +1,10 @@
 use laravel::db::AnyTransaction;
 
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    if tx.schema().has_table("users").await? {
+        return Ok(());
+    }
+
     tx.schema()
         .create("users", |table| {
             table.id();
@@ -8,8 +12,12 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.string("email").unique();
             table.timestamp("email_verified_at").nullable();
             table.string("password");
+            table.text("two_factor_secret").nullable();
+            table.text("two_factor_recovery_codes").nullable();
+            table.timestamp("two_factor_confirmed_at").nullable();
             table.remember_token();
-            table.timestamps();
+            table.timestamp("created_at").use_current();
+            table.timestamp("updated_at").use_current();
         })
         .await?;
 
