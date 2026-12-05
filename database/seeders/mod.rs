@@ -3,6 +3,9 @@ use laravel::model::create;
 
 use crate::models::auth::User;
 
+mod roles;
+mod sanctions;
+
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
     // User::factory().count(10).create().await?;
