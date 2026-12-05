@@ -91,6 +91,7 @@ dependencies = [
  "hex",
  "jiff 0.2.46",
  "laravel-rust",
+ "laravel-sortable",
  "mimalloc",
  "rand 0.10.4",
  "serde",
@@ -3308,6 +3309,15 @@ dependencies = [
  "tracing",
  "url",
  "uuid",
+]
+
+[[package]]
+name = "laravel-sortable"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2fcb16243c0c4fa6d9fa9c57c196625e1279c0152443a81ae4898c226dcf141"
+dependencies = [
+ "laravel-rust",
 ]
 
 [[package]]

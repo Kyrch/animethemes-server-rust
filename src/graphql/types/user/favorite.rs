@@ -20,7 +20,7 @@ enum Favoriteable {
 #[graphql(complex)]
 pub struct Favorite {
     pub id: u64,
-    pub position: i32,
+    pub position: i64,
     #[graphql(skip)]
     pub favoriteable_type: MorphType<FavoriteableType>,
     #[graphql(skip)]

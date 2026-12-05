@@ -1,13 +1,13 @@
-use laravel::db::{Builder, Condition};
-use laravel::model::{BelongsTo, Column, model, update};
+use laravel::db::Builder;
+use laravel::model::{BelongsTo, Column, model};
 use laravel::time::Timestamp;
+use laravel_sortable::Sortable;
 
 use crate::models::HasHashId;
 use crate::models::content::{Entry, Video};
 use crate::models::list::playlist::Playlist;
-use crate::traits::sortable::Sortable;
 
-#[model(table = "playlist_tracks")]
+#[model(table = "playlist_tracks", hooks)]
 pub struct Track {
     #[key]
     #[column("track_id")]
@@ -16,7 +16,7 @@ pub struct Track {
     pub entry_id: Option<u64>,
     pub playlist_id: u64,
     #[default]
-    pub position: i32,
+    pub position: i64,
     pub video_id: Option<u64>,
     #[default]
     pub created_at: Timestamp,
@@ -34,30 +34,18 @@ pub struct Track {
 }
 
 impl Sortable for Track {
-    fn sort_query() -> Builder<Self> {
-        Self::query()
-    }
-
-    fn order_column() -> Column<Self, i32> {
+    fn order_column() -> Column<Self, i64> {
         Self::position
     }
 
-    fn current_order(&self) -> i32 {
-        self.position
-    }
+    fn build_sort_query(model: &laravel_sortable::SortSubject<'_, Self>) -> Builder<Self> {
+        let playlist_id = model.get(Self::playlist_id).copied().unwrap_or_default();
 
-    fn sort_scope(&self) -> Condition {
-        Self::playlist_id.eq(self.playlist_id)
-    }
-
-    async fn set_sort_order(&self, position: i32) -> laravel::Result<Self> {
-        let mut model = self.clone();
-
-        update!(model { position: position }).await?;
-
-        Ok(model)
+        Self::query().filter(Self::playlist_id.eq(playlist_id))
     }
 }
+
+laravel_sortable::sortable_hooks!(Track);
 
 impl HasHashId for Track {
     fn hashids(&self) -> Vec<u64> {

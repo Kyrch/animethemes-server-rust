@@ -1,12 +1,12 @@
 use laravel::config;
-use laravel::db::{Builder, Condition};
-use laravel::model::{Column, MorphTo, MorphType, model, morph, update};
+use laravel::db::Builder;
+use laravel::model::{Column, MorphTo, MorphType, model, morph};
 use laravel::time::Timestamp;
+use laravel_sortable::Sortable;
 
 use crate::config::media::MediaConfig;
 use crate::enums::content::ImageFacet;
 use crate::models::content::{Anime, Artist, Studio};
-use crate::traits::sortable::Sortable;
 
 #[morph]
 pub enum ImageableType {
@@ -15,14 +15,14 @@ pub enum ImageableType {
     Studio(Studio),
 }
 
-#[model(table = "images")]
+#[model(table = "images", hooks)]
 pub struct Image {
     #[key]
     #[column("image_id")]
     pub id: u64,
     pub facet: ImageFacet,
     pub path: String,
-    pub depth: i32,
+    pub depth: i64,
     pub imageable_type: Option<MorphType<ImageableType>>,
     pub imageable_id: Option<u64>,
     #[default]
@@ -44,27 +44,16 @@ impl Image {
 }
 
 impl Sortable for Image {
-    fn sort_query() -> Builder<Self> {
-        Self::query()
-    }
-
-    fn order_column() -> Column<Self, i32> {
+    fn order_column() -> Column<Self, i64> {
         Self::depth
     }
 
-    fn current_order(&self) -> i32 {
-        self.depth
-    }
+    fn build_sort_query(model: &laravel_sortable::SortSubject<'_, Self>) -> Builder<Self> {
+        let imageable_type = model.get(Self::imageable_type).copied().unwrap_or_default();
+        let imageable_id = model.get(Self::imageable_id).copied().unwrap_or_default();
 
-    fn sort_scope(&self) -> Condition {
-        Self::imageable_id.eq(self.imageable_id) & Self::imageable_type.eq(self.imageable_type)
-    }
-
-    async fn set_sort_order(&self, position: i32) -> laravel::Result<Self> {
-        let mut model = self.clone();
-
-        update!(model { depth: position }).await?;
-
-        Ok(model)
+        Self::query().filter(Self::imageable_type.eq(imageable_type) & Self::imageable_id.eq(imageable_id))
     }
 }
+
+laravel_sortable::sortable_hooks!(Image);

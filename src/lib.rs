@@ -20,7 +20,6 @@ pub mod search;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
 pub mod testing;
-pub mod traits;
 
 pub use app::{configure, create};
 use laravel::http::{IntoResponse, Response, StatusCode};

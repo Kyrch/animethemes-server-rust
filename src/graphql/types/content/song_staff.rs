@@ -28,7 +28,7 @@ pub struct SongStaff {
     /// The character the member is performing as
     pub member_as: Option<String>,
     /// Used to determine the relevance order of artists in staffs
-    pub relevance: i32,
+    pub relevance: i64,
     /// The role the artist is performing
     pub role: String,
 }

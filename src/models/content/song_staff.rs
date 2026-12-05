@@ -1,11 +1,11 @@
-use laravel::db::{Builder, Condition};
-use laravel::model::{BelongsTo, Column, model, update};
+use laravel::db::Builder;
+use laravel::model::{BelongsTo, Column, model};
 use laravel::time::Timestamp;
+use laravel_sortable::Sortable;
 
 use crate::models::content::{Artist, Song};
-use crate::traits::sortable::Sortable;
 
-#[model(table = "song_staff")]
+#[model(table = "song_staff", hooks)]
 pub struct SongStaff {
     #[key]
     pub id: u64,
@@ -13,7 +13,7 @@ pub struct SongStaff {
     pub r#as: Option<String>,
     pub member_alias: Option<String>,
     pub member_as: Option<String>,
-    pub relevance: i32,
+    pub relevance: i64,
     pub role: String,
     pub artist_id: u64,
     pub member_id: Option<u64>,
@@ -34,27 +34,15 @@ pub struct SongStaff {
 }
 
 impl Sortable for SongStaff {
-    fn sort_query() -> Builder<Self> {
-        Self::query()
-    }
-
-    fn order_column() -> Column<Self, i32> {
+    fn order_column() -> Column<Self, i64> {
         Self::relevance
     }
 
-    fn current_order(&self) -> i32 {
-        self.relevance
-    }
+    fn build_sort_query(model: &laravel_sortable::SortSubject<'_, Self>) -> Builder<Self> {
+        let song_id = model.get(Self::song_id).copied().unwrap_or_default();
 
-    fn sort_scope(&self) -> Condition {
-        Self::song_id.eq(self.song_id)
-    }
-
-    async fn set_sort_order(&self, position: i32) -> laravel::Result<Self> {
-        let mut model = self.clone();
-
-        update!(model { relevance: position }).await?;
-
-        Ok(model)
+        Self::query().filter(Self::song_id.eq(song_id))
     }
 }
+
+laravel_sortable::sortable_hooks!(SongStaff);

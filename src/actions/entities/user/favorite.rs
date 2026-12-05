@@ -4,9 +4,9 @@ use laravel::model::MorphType;
 use laravel::validation::Validate;
 
 use crate::AppError;
+use crate::models::SortableExt;
 use crate::models::content::Entry;
 use crate::models::user::{Favorite, FavoriteableType as FavoriteableTypeMorph};
-use crate::traits::sortable::Sortable;
 
 #[derive(OneofObject, Copy, Clone)]
 pub enum FavoriteableType {
@@ -38,7 +38,7 @@ pub struct ToggleFavoriteActionParameters {
 #[graphql(name = "UpdateFavoriteInput")]
 pub struct UpdateFavoriteActionParameters {
     #[validate(min_value(1))]
-    pub position: Option<i32>,
+    pub position: Option<i64>,
 }
 
 pub struct FavoriteAction;
@@ -69,9 +69,7 @@ impl FavoriteAction {
             return Ok(None);
         }
 
-        let position = query.max::<i32>(Favorite::position).await?.unwrap_or(0) + 1;
-
-        let values = Favorite::create().user_id(input.user_id).position(position);
+        let values = Favorite::create().user_id(input.user_id);
 
         let values = match input.favoriteable {
             FavoriteableType::Entry(id) => {

@@ -8,7 +8,7 @@ use crate::graphql::utils::format_datetime;
 #[graphql(complex)]
 pub struct ImageableEdgeFields {
     /// Used to sort the images
-    pub depth: i32,
+    pub depth: i64,
 
     #[graphql(skip)]
     pub created_at: Timestamp,

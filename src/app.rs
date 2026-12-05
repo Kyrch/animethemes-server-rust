@@ -1,6 +1,7 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::validation::PasswordRule;
 use laravel::{Application, inertia};
+use laravel_sortable::SortableServiceProvider;
 
 use crate::auth::user_provider::UserProviderWithRoles;
 use crate::config::media::MediaConfig;
@@ -48,6 +49,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_providers(|providers| {
             providers.add(spatie_permission::service_provider::<User, Role>());
+            providers.add(SortableServiceProvider);
         })
 }
 

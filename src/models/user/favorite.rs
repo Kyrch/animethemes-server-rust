@@ -1,24 +1,24 @@
-use laravel::db::{Builder, Condition};
-use laravel::model::{BelongsTo, Column, MorphTo, MorphType, model, morph, update};
+use laravel::db::Builder;
+use laravel::model::{BelongsTo, Column, MorphTo, MorphType, model, morph};
 use laravel::time::Timestamp;
+use laravel_sortable::Sortable;
 
 use crate::models::auth::User;
 use crate::models::content::Entry;
-use crate::traits::sortable::Sortable;
 
 #[morph]
 pub enum FavoriteableType {
     Entry(Entry),
 }
 
-#[model(table = "favorites")]
+#[model(table = "favorites", hooks)]
 pub struct Favorite {
     #[key]
     pub id: u64,
     pub favoriteable_type: MorphType<FavoriteableType>,
     pub favoriteable_id: u64,
     pub user_id: u64,
-    pub position: i32,
+    pub position: i64,
     #[default]
     pub created_at: Timestamp,
 
@@ -30,27 +30,18 @@ pub struct Favorite {
 }
 
 impl Sortable for Favorite {
-    fn sort_query() -> Builder<Self> {
-        Self::query()
-    }
-
-    fn order_column() -> Column<Self, i32> {
+    fn order_column() -> Column<Self, i64> {
         Self::position
     }
 
-    fn current_order(&self) -> i32 {
-        self.position
-    }
+    fn build_sort_query(model: &laravel_sortable::SortSubject<'_, Self>) -> Builder<Self> {
+        let user_id = model.get(Self::user_id).copied().unwrap_or_default();
+        let favoriteable_type = model.get(Self::favoriteable_type).copied().unwrap();
 
-    fn sort_scope(&self) -> Condition {
-        Self::user_id.eq(self.user_id) & Self::favoriteable_type.eq(self.favoriteable_type)
-    }
-
-    async fn set_sort_order(&self, position: i32) -> laravel::Result<Self> {
-        let mut model = self.clone();
-
-        update!(model { position: position }).await?;
-
-        Ok(model)
+        Self::query()
+            .filter(Self::user_id.eq(user_id))
+            .filter(Self::favoriteable_type.eq(favoriteable_type))
     }
 }
+
+laravel_sortable::sortable_hooks!(Favorite);

@@ -23,7 +23,7 @@ pub struct Image {
     /// The URL to stream the file from storage
     pub link: String,
     /// Used to sort the images scoped by their entity
-    pub depth: i32,
+    pub depth: i64,
 
     #[graphql(skip)]
     pub created_at: Timestamp,

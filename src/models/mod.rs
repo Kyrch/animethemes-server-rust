@@ -1,6 +1,8 @@
 use std::sync::OnceLock;
 
 use hash_ids::HashIds;
+use laravel::model::{Model, UpdateBuilder};
+use laravel_sortable::Sortable;
 
 use crate::config::hashids::HashidsConfig;
 
@@ -29,3 +31,45 @@ pub trait HasHashId {
 
     fn update_hashid(&self) -> impl Future<Output = laravel::Result<()>> + Send;
 }
+
+pub trait SortableExt: Sortable {
+    fn move_to(mut self, position: i64) -> impl Future<Output = laravel::Result<Self>> + Send
+    where
+        <<Self as Model>::MassUpdate as IntoFuture>::IntoFuture: Send,
+    {
+        async move {
+            let column = Self::order_column();
+            let current = *column.get(&self);
+
+            if position == current {
+                return Ok(self);
+            }
+
+            let max = self.highest_order_number().await?;
+
+            if position < 1 || position > max {
+                return Err(laravel::Error::msg(format!("Invalid position: {position}")));
+            }
+
+            if position < current {
+                self.sort_query()
+                    .filter(column.ge(position))
+                    .filter(column.lt(current))
+                    .increment(column, 1_i64)
+                    .await?;
+            } else {
+                self.sort_query()
+                    .filter(column.gt(current))
+                    .filter(column.le(position))
+                    .decrement(column, 1_i64)
+                    .await?;
+            }
+
+            UpdateBuilder::new(&mut self).set(column, position).await?;
+
+            Ok(self)
+        }
+    }
+}
+
+impl<T: Sortable> SortableExt for T {}

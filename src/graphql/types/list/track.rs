@@ -28,7 +28,7 @@ pub struct PlaylistTrack {
     #[graphql(skip)]
     pub video_id: u64,
     /// The position of the playlist track within the playlist
-    pub position: i32,
+    pub position: i64,
 }
 
 #[ComplexObject]

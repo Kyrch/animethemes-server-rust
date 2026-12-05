@@ -5,11 +5,11 @@ use laravel::validation::Validate;
 
 use crate::AppError;
 use crate::config::playlists::PlaylistsConfig;
+use crate::models::SortableExt;
 use crate::models::auth::{Roles, User};
 use crate::models::content::{Entry, Video};
 use crate::models::list::{Playlist, Track};
 use crate::policies::has_any_role;
-use crate::traits::sortable::Sortable;
 
 #[derive(InputObject, Validate)]
 #[graphql(name = "CreatePlaylistTrackInput")]
@@ -21,7 +21,7 @@ pub struct InsertTrackActionParameters {
     pub video_id: u64,
 
     #[validate(min_value(1))]
-    pub position: Option<i32>,
+    pub position: Option<i64>,
 }
 
 pub struct InsertTrackAction {}
@@ -52,31 +52,15 @@ impl InsertTrackAction {
 
         let transaction = db::begin().await?;
 
-        let max_position = Track::query()
-            .filter(Track::playlist_id.eq(playlist.id))
-            .max::<i32>(Track::position)
-            .await?
-            .unwrap_or(0)
-            + 1;
-
         let mut track = create!(Track {
             playlist_id: playlist.id,
             entry_id: Some(input.entry_id),
             video_id: Some(input.video_id),
-            position: max_position,
         })
         .await?;
 
         if let Some(position) = input.position {
-            if position > max_position {
-                return Err(AppError::Database(laravel::Error::msg(format!(
-                    "Invalid track position: {position}"
-                ))));
-            }
-
-            if position != max_position {
-                track = track.move_to(position).await?;
-            }
+            track = track.move_to(position).await?;
         }
 
         track.refresh().await?;
