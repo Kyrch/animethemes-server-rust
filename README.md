@@ -32,16 +32,10 @@ cp .env.example .env
 Open the `/etc/hosts` file and paste the contents there:
 
 ```
-127.0.0.1 animethemes-rust.test
+127.0.0.1 animethemes-rs.test
 ```
 
 ```bash
-# Generate a new APP_KEY
-openssl rand -hex 32
-
-# Open the .env file and set the APP_KEY
-nano .env
-
 # Build the shared services used by php and rust servers
 docker compose -p animethemes-shared -f docker-compose.shared.yml pull
 docker compose -p animethemes-shared -f docker-compose.shared.yml up -d
@@ -50,20 +44,23 @@ docker compose -p animethemes-shared -f docker-compose.shared.yml up -d
 docker build -t animethemes-server-rs:local .
 docker compose up -d
 
+# Generate a new APP_KEY
+docker compose exec server-rs animethemes-server-rs key:generate
+
 # Import dumps if you have one
 docker exec -i animethemes-shared-mysql mysql -u root animethemes < content.sql
 
 # Run the migrations
-docker compose run --rm server-rs db migrate
+docker compose exec server-rs animethemes-server-rs migrate
 
 # Seed the database
-docker compose run --rm server-rs db seed
+docker compose exec server-rs animethemes-server-rs db:seed
 ```
 
 ### Running
 
-* GraphQL: http://animethemes-rust.test/graphql
-* GraphiQL: http://animethemes-rust.test
+* GraphQL: http://animethemes-rs.test/graphql
+* GraphiQL: http://animethemes-rs.test
 
 ## Extra Configuration
 
@@ -71,10 +68,10 @@ docker compose run --rm server-rs db seed
 
 ```sh
 # Create a new user
-docker compose run --rm server-rs task create:user name:"Name" email:"example@example.com" password:"Password1."
+docker compose exec server-rs animethemes-server-rs create:user Name example@example.com Password1.
 
 # Assign a role to the user
-docker compose run --rm server-rs task assign:role id:1 role:"Admin"
+docker compose exec server-rs animethemes-server-rs permission:assign-role "Admin" 1
 ```
 
 ### Search

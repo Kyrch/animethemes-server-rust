@@ -12,10 +12,10 @@ use crate::traits::sortable::Sortable;
 #[graphql(name = "UpdatePlaylistTrackInput")]
 pub struct UpdateTrackActionParameters {
     #[validate(exists(Entry::id))]
-    pub entry_id: u64,
+    pub entry_id: Option<u64>,
 
     #[validate(exists(Video::id))]
-    pub video_id: u64,
+    pub video_id: Option<u64>,
 
     #[validate(min_value(1))]
     pub position: Option<i32>,

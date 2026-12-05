@@ -13,13 +13,38 @@ pub fn filesystems(env: &Env) -> Filesystems {
         filesystems.add_disk("videos_nyc", disk);
     }
 
-    // TODO:
-    // filesystems.add_disk("dump", s3_disk(env, "DUMP"));
-    // filesystems.add_disk("script", s3_disk(env, "SCRIPT"));
+    if let Some(disk) = s3_disk(env, "DUMP") {
+        filesystems.add_disk("dump", disk);
+    }
+
+    if let Some(disk) = s3_disk(env, "SCRIPT") {
+        filesystems.add_disk("script", disk);
+    }
+
+    if let Some(disk) = s3_disk(env, "IMAGES") {
+        filesystems.add_disk("images", disk);
+    }
+
+    filesystems.add_disk("local", LocalDisk::new("storage/app"));
 
     filesystems.add_disk(
-        "images",
-        LocalDisk::new("storage/app/images").mount("/storage/images").public(),
+        "audios_local",
+        LocalDisk::new("public/app/audios").mount("/storage/audios").public(),
+    );
+
+    filesystems.add_disk(
+        "videos_local",
+        LocalDisk::new("public/app/videos").mount("/storage/videos").public(),
+    );
+
+    filesystems.add_disk(
+        "dumps_local",
+        LocalDisk::new("public/app/dumps").mount("/storage/dumps").public(),
+    );
+
+    filesystems.add_disk(
+        "scripts_local",
+        LocalDisk::new("public/app/scripts").mount("/storage/scripts").public(),
     );
 
     filesystems

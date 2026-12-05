@@ -1,12 +1,32 @@
-use laravel::auth::Passwords;
+use laravel::{
+    auth::{Passwords, ResetPasswordEmail},
+    http::client::reqwest::Url,
+    mail,
+};
 
-use crate::{AppError, models::auth::User};
+use crate::{AppError, config::client::ClientConfig, models::auth::User};
 
 pub struct ForgotPassword;
 
 impl ForgotPassword {
     pub async fn send_reset_password_email(passwords: &Passwords<User>, email: String) -> Result<(), AppError> {
-        passwords.send_reset_link(&email).await?;
+        let config = laravel::config();
+        let config = config.section::<ClientConfig>();
+
+        passwords
+            .send_reset_link_with(&email, async |user, token| {
+                let mut url = Url::parse(&config.client_reset_password_url)?;
+
+                url.query_pairs_mut().append_pair("token", &token);
+
+                mail::to(&user)
+                    .queue(ResetPasswordEmail {
+                        url: url.to_string(),
+                        token,
+                    })
+                    .await
+            })
+            .await?;
 
         Ok(())
     }

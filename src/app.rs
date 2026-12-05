@@ -36,6 +36,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware
+                .prepend(middleware::trusted_origin)
                 .web(|web| {
                     web.append(inertia::middleware(HandleInertiaRequests))
                         .append(example_middleware);

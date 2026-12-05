@@ -1,3 +1,4 @@
+mod create_user;
 mod inspire;
 mod print_schema;
 
