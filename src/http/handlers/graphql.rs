@@ -6,8 +6,7 @@ use async_graphql::{EmptySubscription, Schema};
 use async_graphql_axum::{GraphQLBatchRequest, GraphQLResponse};
 use laravel::auth::{Auth, EmailVerification, Passwords};
 use laravel::axum::Extension;
-use laravel::axum::response::Html;
-use laravel::axum::response::IntoResponse as AxumIntoResponse;
+use laravel::axum::response::{Html, IntoResponse as AxumIntoResponse};
 use laravel::container::{Inject, singleton};
 use laravel::prelude::*;
 

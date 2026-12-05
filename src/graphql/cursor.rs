@@ -1,13 +1,9 @@
 use async_graphql::connection::{Connection, Edge, EmptyFields, OpaqueCursor, query};
 use async_graphql::{Context, Error, OutputType, Result};
-
-use laravel::db::Driver;
-use laravel::{
-    db::{self, Builder, Condition, Direction, Expr, Value, sqlx::AssertSqlSafe},
-    model::Model,
-    time::Timestamp,
-};
-
+use laravel::db::sqlx::AssertSqlSafe;
+use laravel::db::{self, Builder, Condition, Direction, Driver, Expr, Value};
+use laravel::model::Model;
+use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::graphql::inputs::pagination_input::PaginationInput;

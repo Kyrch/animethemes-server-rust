@@ -1,7 +1,8 @@
 use async_graphql::{Context, InputObject};
 use laravel::validation::Validate;
 
-use crate::{AppError, http::middleware::CanBypass};
+use crate::AppError;
+use crate::http::middleware::CanBypass;
 
 #[derive(InputObject, Default, Validate)]
 pub struct PaginationInput {

@@ -1,7 +1,5 @@
-use laravel::{
-    model::{BelongsTo, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, model};
+use laravel::time::Timestamp;
 
 use crate::models::content::{Artist, Theme};
 

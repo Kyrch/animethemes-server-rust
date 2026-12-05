@@ -1,6 +1,8 @@
-use laravel::{db::Builder, search::Searchable};
+use laravel::db::Builder;
+use laravel::search::Searchable;
 
-use crate::{enums::list::PlaylistVisibility, models::list::Playlist};
+use crate::enums::list::PlaylistVisibility;
+use crate::models::list::Playlist;
 
 #[derive(Debug, Clone, laravel::search::Document)]
 pub struct PlaylistDocument {

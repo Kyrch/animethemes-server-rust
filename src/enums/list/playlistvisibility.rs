@@ -2,7 +2,8 @@ use async_graphql::Enum;
 use laravel::db::{AnyRow, Decode, Value};
 use serde::{Deserialize, Serialize};
 
-use crate::{enums::LocalizedEnum, impl_enum_project};
+use crate::enums::LocalizedEnum;
+use crate::impl_enum_project;
 
 #[derive(Enum, Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize)]
 #[repr(i32)]

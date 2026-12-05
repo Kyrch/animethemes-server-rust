@@ -1,14 +1,12 @@
-use laravel::{
-    db::Condition,
-    model::{BelongsTo, HasMany, model},
-    time::Timestamp,
-};
+use laravel::db::Condition;
+use laravel::model::{BelongsTo, HasMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    enums::list::PlaylistVisibility,
-    models::{HasHashId, auth::User, list::track::Track},
-    search::documents::PlaylistDocument,
-};
+use crate::enums::list::PlaylistVisibility;
+use crate::models::HasHashId;
+use crate::models::auth::User;
+use crate::models::list::track::Track;
+use crate::search::documents::PlaylistDocument;
 
 #[model(table = "playlists", searchable(document = PlaylistDocument))]
 pub struct Playlist {

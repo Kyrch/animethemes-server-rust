@@ -1,18 +1,13 @@
+use laravel::model::{BelongsTo, BelongsToMany, HasOne, model};
 use laravel::prelude::*;
-use laravel::{
-    model::{BelongsTo, BelongsToMany, HasOne, model},
-    time::Timestamp,
-};
+use laravel::time::Timestamp;
 
-use crate::{
-    enums::{
-        LocalizedEnum,
-        content::{VideoOverlap, VideoSource},
-    },
-    http::handlers::streams,
-    models::content::{Audio, Entry, VideoScript, entry_videos::EntryVideoPivot},
-    search::documents::VideoDocument,
-};
+use crate::enums::LocalizedEnum;
+use crate::enums::content::{VideoOverlap, VideoSource};
+use crate::http::handlers::streams;
+use crate::models::content::entry_videos::EntryVideoPivot;
+use crate::models::content::{Audio, Entry, VideoScript};
+use crate::search::documents::VideoDocument;
 
 #[model(table = "videos", searchable(document = VideoDocument))]
 pub struct Video {

@@ -1,11 +1,10 @@
-use std::{fmt, str::FromStr};
+use std::fmt;
+use std::str::FromStr;
 
-use laravel::{
-    db::{Builder, schema::Blueprint},
-    model::{BelongsToMany, Column, ManyToMany, create, model},
-    time::Timestamp,
-};
-
+use laravel::db::Builder;
+use laravel::db::schema::Blueprint;
+use laravel::model::{BelongsToMany, Column, ManyToMany, create, model};
+use laravel::time::Timestamp;
 use spatie_permission::{GrantModel, Permission, RoleModel};
 
 use crate::models::auth::{User, UserRolePivot};

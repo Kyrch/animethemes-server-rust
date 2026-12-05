@@ -1,13 +1,10 @@
-use laravel::{
-    db::Condition,
-    model::{BelongsTo, BelongsToMany, HasMany, Relation, model},
-    time::Timestamp,
-};
+use laravel::db::Condition;
+use laravel::model::{BelongsTo, BelongsToMany, HasMany, Relation, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    enums::document::PageRoleType,
-    models::{auth::Role, document::PageRole},
-};
+use crate::enums::document::PageRoleType;
+use crate::models::auth::Role;
+use crate::models::document::PageRole;
 
 #[model(table = "pages")]
 pub struct Page {

@@ -1,5 +1,6 @@
 use async_graphql::InputObject;
-use laravel::{model::create, validation::Validate};
+use laravel::model::create;
+use laravel::validation::Validate;
 
 use crate::AppError;
 use crate::models::auth::User;

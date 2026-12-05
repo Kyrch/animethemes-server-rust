@@ -1,4 +1,5 @@
-use laravel::{db::Builder, model::Model};
+use laravel::db::Builder;
+use laravel::model::Model;
 
 use crate::graphql::cursor::CursorSort;
 

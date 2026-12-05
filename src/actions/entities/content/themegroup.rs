@@ -1,11 +1,10 @@
 use async_graphql::InputObject;
 use laravel::validation::Validate;
 
-use crate::{
-    AppError,
-    actions::entities::BuilderExt,
-    models::{auth::User, content::ThemeGroup},
-};
+use crate::AppError;
+use crate::actions::entities::BuilderExt;
+use crate::models::auth::User;
+use crate::models::content::ThemeGroup;
 
 #[derive(InputObject, Validate)]
 #[graphql(name = "SaveThemeGroupInput")]

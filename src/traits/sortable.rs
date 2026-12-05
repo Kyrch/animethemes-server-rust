@@ -1,9 +1,7 @@
 use std::future::{Future, IntoFuture};
 
-use laravel::{
-    db::{self, Builder, Condition},
-    model::{Column, Model},
-};
+use laravel::db::{self, Builder, Condition};
+use laravel::model::{Column, Model};
 
 pub trait Sortable: Model<MassUpdate: IntoFuture<IntoFuture: Send>> {
     fn sort_query() -> Builder<Self>;

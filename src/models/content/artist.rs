@@ -1,12 +1,9 @@
-use laravel::{
-    model::{BelongsToMany, HasMany, MorphMany, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsToMany, HasMany, MorphMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::content::{Image, Resource, SongStaff, Synonym, artist_members::ArtistMemberPivot},
-    search::documents::ArtistDocument,
-};
+use crate::models::content::artist_members::ArtistMemberPivot;
+use crate::models::content::{Image, Resource, SongStaff, Synonym};
+use crate::search::documents::ArtistDocument;
 
 #[model(table = "artists", morph = "artist", searchable(document = ArtistDocument))]
 pub struct Artist {

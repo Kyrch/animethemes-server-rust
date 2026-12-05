@@ -1,12 +1,9 @@
-use laravel::{
-    model::{BelongsToMany, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsToMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::content::{Anime, anime_series::AnimeSeriesPivot},
-    search::documents::SeriesDocument,
-};
+use crate::models::content::Anime;
+use crate::models::content::anime_series::AnimeSeriesPivot;
+use crate::search::documents::SeriesDocument;
 
 #[model(table = "series", searchable(document = SeriesDocument))]
 pub struct Series {

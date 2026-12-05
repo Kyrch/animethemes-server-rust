@@ -1,4 +1,5 @@
-use laravel::http::{Next, Request, Response, header::CONTENT_TYPE, middleware};
+use laravel::http::header::CONTENT_TYPE;
+use laravel::http::{Next, Request, Response, middleware};
 
 #[middleware]
 pub async fn require_json_content(request: Request, next: Next) -> laravel::Result<Response> {

@@ -1,9 +1,9 @@
-use laravel::{db::Builder, model::Relation, search::Searchable};
+use laravel::db::Builder;
+use laravel::model::Relation;
+use laravel::search::Searchable;
 
-use crate::{
-    enums::LocalizedEnum,
-    models::content::{Anime, Entry, Theme},
-};
+use crate::enums::LocalizedEnum;
+use crate::models::content::{Anime, Entry, Theme};
 
 #[derive(Debug, Clone, laravel::search::Document)]
 pub struct EntryDocument {

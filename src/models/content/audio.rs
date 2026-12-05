@@ -1,10 +1,9 @@
+use laravel::model::{HasMany, model};
 use laravel::prelude::*;
-use laravel::{
-    model::{HasMany, model},
-    time::Timestamp,
-};
+use laravel::time::Timestamp;
 
-use crate::{http::handlers::streams, models::content::Video};
+use crate::http::handlers::streams;
+use crate::models::content::Video;
 
 #[model(table = "audios")]
 pub struct Audio {

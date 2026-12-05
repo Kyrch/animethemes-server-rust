@@ -1,7 +1,5 @@
-use laravel::{
-    console::{Console, command},
-    model::create,
-};
+use laravel::console::{Console, command};
+use laravel::model::create;
 
 use crate::models::auth::User;
 

@@ -1,12 +1,8 @@
-use laravel::{
-    model::{HasMany, MorphMany, model},
-    time::Timestamp,
-};
+use laravel::model::{HasMany, MorphMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::content::{Resource, Theme},
-    search::documents::SongDocument,
-};
+use crate::models::content::{Resource, Theme};
+use crate::search::documents::SongDocument;
 
 #[model(table = "songs", searchable(document = SongDocument))]
 pub struct Song {

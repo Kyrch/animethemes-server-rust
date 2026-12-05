@@ -1,12 +1,8 @@
-use laravel::{
-    model::{BelongsTo, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, model};
+use laravel::time::Timestamp;
 
-use crate::models::{
-    auth::User,
-    content::{Entry, Video},
-};
+use crate::models::auth::User;
+use crate::models::content::{Entry, Video};
 
 #[model(table = "watch_history")]
 pub struct WatchHistory {

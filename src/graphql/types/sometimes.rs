@@ -1,11 +1,9 @@
 use std::borrow::Cow;
 
-use async_graphql::{InputType, InputValueError, InputValueResult, MaybeUndefined, Value, registry::Registry};
-
-use laravel::validation::{
-    __private::{Decoded, Project, ProjectContext},
-    InputValue, Sometimes as LaravelSometimes,
-};
+use async_graphql::registry::Registry;
+use async_graphql::{InputType, InputValueError, InputValueResult, MaybeUndefined, Value};
+use laravel::validation::__private::{Decoded, Project, ProjectContext};
+use laravel::validation::{InputValue, Sometimes as LaravelSometimes};
 
 #[derive(Debug, Clone, serde::Deserialize)]
 #[serde(transparent)]

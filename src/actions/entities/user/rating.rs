@@ -1,10 +1,10 @@
 use async_graphql::InputObject;
 use laravel::validation::Validate;
 
-use crate::{
-    AppError,
-    models::{auth::User, content::Entry, user::Rating},
-};
+use crate::AppError;
+use crate::models::auth::User;
+use crate::models::content::Entry;
+use crate::models::user::Rating;
 
 #[derive(InputObject, Validate)]
 #[graphql(name = "RateEntryInput")]

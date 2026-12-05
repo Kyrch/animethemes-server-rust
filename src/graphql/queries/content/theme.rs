@@ -3,8 +3,7 @@ use async_graphql::{Context, InputObject, Object, Result, ResultExt};
 use laravel::db::{self, Condition, Direction};
 use laravel::model::Relation;
 
-use crate::enums::content::AnimeFormat;
-use crate::enums::content::ThemeType;
+use crate::enums::content::{AnimeFormat, ThemeType};
 use crate::graphql::cursor::{CursorSort, CursorSortKey, PaginationCursor, cursor_paginate};
 use crate::graphql::enums::sort::GraphQLSort;
 use crate::graphql::enums::sort::content::theme_sort::ThemeSort;

@@ -1,13 +1,9 @@
-use laravel::{
-    db::{Builder, Condition},
-    model::{BelongsTo, Column, model, update},
-    time::Timestamp,
-};
+use laravel::db::{Builder, Condition};
+use laravel::model::{BelongsTo, Column, model, update};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::content::{Artist, Song},
-    traits::sortable::Sortable,
-};
+use crate::models::content::{Artist, Song};
+use crate::traits::sortable::Sortable;
 
 #[model(table = "song_staff")]
 pub struct SongStaff {

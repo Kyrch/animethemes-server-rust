@@ -1,13 +1,9 @@
-use laravel::{
-    model::{BelongsTo, HasMany, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, HasMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    enums::content::ThemeType,
-    models::content::{Anime, Entry, Song, ThemeGroup},
-    search::documents::ThemeDocument,
-};
+use crate::enums::content::ThemeType;
+use crate::models::content::{Anime, Entry, Song, ThemeGroup};
+use crate::search::documents::ThemeDocument;
 
 #[model(table = "themes", searchable(document = ThemeDocument))]
 pub struct Theme {

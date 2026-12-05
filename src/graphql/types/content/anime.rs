@@ -3,8 +3,7 @@ use async_graphql::dataloader::DataLoader;
 use async_graphql::{ComplexObject, Context, Result, SimpleObject};
 
 use crate::enums::LocalizedEnum;
-use crate::enums::content::AnimeFormat;
-use crate::enums::content::AnimeSeason;
+use crate::enums::content::{AnimeFormat, AnimeSeason};
 use crate::graphql::loaders::content::anime::anime_images::AnimeImagesLoader;
 use crate::graphql::loaders::content::anime::anime_resources::AnimeResourcesLoader;
 use crate::graphql::loaders::content::anime::anime_series::AnimeSeriesLoader;

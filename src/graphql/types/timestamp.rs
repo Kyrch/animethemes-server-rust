@@ -1,5 +1,4 @@
 use async_graphql::{InputValueError, InputValueResult, Scalar, ScalarType, Value};
-
 use laravel::time::Timestamp as LaravelTimestamp;
 use serde::{Deserialize, Serialize};
 

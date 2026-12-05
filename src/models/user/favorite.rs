@@ -1,13 +1,10 @@
-use laravel::{
-    db::{Builder, Condition},
-    model::{BelongsTo, Column, MorphTo, MorphType, model, morph, update},
-    time::Timestamp,
-};
+use laravel::db::{Builder, Condition};
+use laravel::model::{BelongsTo, Column, MorphTo, MorphType, model, morph, update};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::{auth::User, content::Entry},
-    traits::sortable::Sortable,
-};
+use crate::models::auth::User;
+use crate::models::content::Entry;
+use crate::traits::sortable::Sortable;
 
 #[morph]
 pub enum FavoriteableType {

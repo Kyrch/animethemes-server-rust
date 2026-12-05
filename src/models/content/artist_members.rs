@@ -1,7 +1,5 @@
-use laravel::{
-    model::{BelongsTo, join_row, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, join_row, model};
+use laravel::time::Timestamp;
 
 use crate::models::content::Artist;
 

@@ -1,9 +1,8 @@
-use laravel::{
-    model::{BelongsTo, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, model};
+use laravel::time::Timestamp;
 
-use crate::models::{auth::User, content::Entry};
+use crate::models::auth::User;
+use crate::models::content::Entry;
 
 #[model(table = "ratings")]
 pub struct Rating {

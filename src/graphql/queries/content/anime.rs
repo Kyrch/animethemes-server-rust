@@ -5,9 +5,7 @@ use laravel::model::Relation;
 use laravel::validation::Validate;
 
 use crate::AppError;
-use crate::enums::content::AnimeFormat;
-use crate::enums::content::AnimeSeason;
-use crate::enums::content::ResourceSite;
+use crate::enums::content::{AnimeFormat, AnimeSeason, ResourceSite};
 use crate::graphql::cursor::{CursorSort, CursorSortKey, PaginationCursor, cursor_paginate};
 use crate::graphql::enums::sort::GraphQLSort;
 use crate::graphql::enums::sort::content::anime_sort::AnimeSort;

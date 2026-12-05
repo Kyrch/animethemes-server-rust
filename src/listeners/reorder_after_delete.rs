@@ -1,12 +1,10 @@
-use laravel::{
-    event::{Event, listener},
-    model::Deleted,
-};
+use laravel::event::{Event, listener};
+use laravel::model::Deleted;
 
-use crate::{
-    models::{content::SongStaff, list::Track, user::Favorite},
-    traits::sortable::Sortable,
-};
+use crate::models::content::SongStaff;
+use crate::models::list::Track;
+use crate::models::user::Favorite;
+use crate::traits::sortable::Sortable;
 
 #[listener]
 pub async fn reorder_tracks(event: Event<Deleted<Track>>) -> laravel::Result<()> {

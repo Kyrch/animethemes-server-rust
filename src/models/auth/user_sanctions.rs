@@ -1,8 +1,6 @@
-use laravel::{
-    db::Condition,
-    model::{BelongsTo, join_row, model},
-    time::{Dates, Timestamp},
-};
+use laravel::db::Condition;
+use laravel::model::{BelongsTo, join_row, model};
+use laravel::time::{Dates, Timestamp};
 
 use crate::models::auth::{Sanction, User};
 

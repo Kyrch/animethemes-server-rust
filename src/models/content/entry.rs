@@ -1,12 +1,9 @@
-use laravel::{
-    model::{BelongsTo, BelongsToMany, MorphMany, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, BelongsToMany, MorphMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::content::{Resource, Theme, Video, entry_videos::EntryVideoPivot},
-    search::documents::EntryDocument,
-};
+use crate::models::content::entry_videos::EntryVideoPivot;
+use crate::models::content::{Resource, Theme, Video};
+use crate::search::documents::EntryDocument;
 
 #[model(table = "entries", searchable(document = EntryDocument))]
 pub struct Entry {

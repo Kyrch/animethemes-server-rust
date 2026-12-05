@@ -1,12 +1,10 @@
 use async_graphql::InputObject;
-use laravel::validation::Sometimes as LaravelSometimes;
-use laravel::validation::Validate;
+use laravel::validation::{Sometimes as LaravelSometimes, Validate};
 use serde::Deserialize;
 
 use crate::AppError;
 use crate::actions::entities::BuilderExt;
-use crate::enums::content::AnimeFormat;
-use crate::enums::content::AnimeSeason;
+use crate::enums::content::{AnimeFormat, AnimeSeason};
 use crate::graphql::types::Sometimes;
 use crate::models::auth::User;
 use crate::models::content::Anime;

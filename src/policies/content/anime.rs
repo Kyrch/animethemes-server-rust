@@ -1,12 +1,8 @@
 use laravel::auth::{Access, policy};
 
-use crate::{
-    models::{
-        auth::{Roles, User},
-        content::{Anime, Series, Studio},
-    },
-    policies::has_any_role,
-};
+use crate::models::auth::{Roles, User};
+use crate::models::content::{Anime, Series, Studio};
+use crate::policies::has_any_role;
 
 pub struct AnimePolicy;
 

@@ -1,11 +1,9 @@
-use crate::{
-    enums::document::PageRoleType,
-    models::{auth::Role, document::Page},
-};
-use laravel::{
-    model::{BelongsTo, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, model};
+use laravel::time::Timestamp;
+
+use crate::enums::document::PageRoleType;
+use crate::models::auth::Role;
+use crate::models::document::Page;
 
 #[model(table = "page_roles")]
 pub struct PageRole {

@@ -1,12 +1,9 @@
-use laravel::{
-    model::{BelongsToMany, MorphMany, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsToMany, MorphMany, model};
+use laravel::time::Timestamp;
 
-use crate::{
-    models::content::{Anime, Image, Resource, anime_studios::AnimeStudioPivot},
-    search::documents::StudioDocument,
-};
+use crate::models::content::anime_studios::AnimeStudioPivot;
+use crate::models::content::{Anime, Image, Resource};
+use crate::search::documents::StudioDocument;
 
 #[model(table = "studios", morph = "studio", searchable(document = StudioDocument))]
 pub struct Studio {

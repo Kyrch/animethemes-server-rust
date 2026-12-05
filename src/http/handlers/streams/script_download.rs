@@ -1,7 +1,5 @@
-use laravel::{
-    routing::Params,
-    storage::{self, FileResponse},
-};
+use laravel::routing::Params;
+use laravel::storage::{self, FileResponse};
 
 use crate::models::content::VideoScript;
 

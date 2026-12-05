@@ -1,8 +1,9 @@
+use async_graphql::Enum;
+use laravel::db::{self, Builder, Direction};
+
 use crate::graphql::cursor::{CursorSort, CursorSortKey};
 use crate::graphql::enums::sort::GraphQLSort;
 use crate::models::content::Image;
-use async_graphql::Enum;
-use laravel::db::{self, Builder, Direction};
 
 #[derive(Enum, Copy, Clone, Eq, PartialEq)]
 pub enum ImageSort {

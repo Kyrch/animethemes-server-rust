@@ -1,9 +1,8 @@
-use laravel::{
-    model::{BelongsTo, join_row, model},
-    time::Timestamp,
-};
+use laravel::model::{BelongsTo, join_row, model};
+use laravel::time::Timestamp;
 
-use crate::models::auth::{User, role::Role};
+use crate::models::auth::User;
+use crate::models::auth::role::Role;
 
 #[model(table = "user_roles")]
 pub struct UserRole {

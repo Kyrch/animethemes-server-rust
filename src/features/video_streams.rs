@@ -1,4 +1,5 @@
-use laravel::{config, feature::flag};
+use laravel::config;
+use laravel::feature::flag;
 
 use crate::config::features::FeaturesConfig;
 

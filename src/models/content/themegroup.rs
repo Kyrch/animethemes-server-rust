@@ -1,7 +1,5 @@
-use laravel::{
-    model::{HasMany, model},
-    time::Timestamp,
-};
+use laravel::model::{HasMany, model};
+use laravel::time::Timestamp;
 
 use crate::models::content::Theme;
 

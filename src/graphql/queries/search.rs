@@ -3,9 +3,7 @@ use laravel::pagination::Paginator;
 use laravel::search::{Query as SearchBuilder, Searchable};
 use serde_json::json;
 
-use crate::enums::content::AnimeFormat;
-use crate::enums::content::AnimeSeason;
-use crate::enums::content::ThemeType;
+use crate::enums::content::{AnimeFormat, AnimeSeason, ThemeType};
 use crate::graphql::enums::search_sort::{
     SearchAnimeSort, SearchArtistSort, SearchPlaylistSort, SearchSeriesSort, SearchSort, SearchStudioSort,
     SearchThemeSort,

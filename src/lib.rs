@@ -23,10 +23,8 @@ pub mod testing;
 pub mod traits;
 
 pub use app::{configure, create};
-use laravel::{
-    http::{IntoResponse, Response, StatusCode},
-    validation::InvalidInput,
-};
+use laravel::http::{IntoResponse, Response, StatusCode};
+use laravel::validation::InvalidInput;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {

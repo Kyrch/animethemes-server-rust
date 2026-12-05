@@ -1,10 +1,10 @@
-use laravel::{
-    auth::{Passwords, ResetPasswordEmail},
-    http::client::reqwest::Url,
-    mail,
-};
+use laravel::auth::{Passwords, ResetPasswordEmail};
+use laravel::http::client::reqwest::Url;
+use laravel::mail;
 
-use crate::{AppError, config::client::ClientConfig, models::auth::User};
+use crate::AppError;
+use crate::config::client::ClientConfig;
+use crate::models::auth::User;
 
 pub struct ForgotPassword;
 

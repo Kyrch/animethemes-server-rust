@@ -3,8 +3,7 @@ use async_graphql::dataloader::DataLoader;
 use async_graphql::{ComplexObject, Context, Result, SimpleObject};
 
 use crate::enums::LocalizedEnum;
-use crate::enums::content::VideoOverlap;
-use crate::enums::content::VideoSource;
+use crate::enums::content::{VideoOverlap, VideoSource};
 use crate::graphql::loaders::content::global::audio::AudioLoader;
 use crate::graphql::loaders::content::video::video_entries::VideoThemeEntriesLoader;
 use crate::graphql::loaders::content::video::video_script::VideoScriptLoader;

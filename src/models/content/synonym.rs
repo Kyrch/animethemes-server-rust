@@ -1,7 +1,5 @@
-use laravel::{
-    model::{MorphTo, MorphType, model, morph},
-    time::Timestamp,
-};
+use laravel::model::{MorphTo, MorphType, model, morph};
+use laravel::time::Timestamp;
 
 use crate::models::content::{Anime, Artist};
 

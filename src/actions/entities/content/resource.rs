@@ -1,8 +1,6 @@
 use async_graphql::{InputObject, OneofObject};
-use laravel::validation::{
-    __private::{Decoded, Project, ProjectContext, project_json},
-    InputValue, Validate,
-};
+use laravel::validation::__private::{Decoded, Project, ProjectContext, project_json};
+use laravel::validation::{InputValue, Validate};
 use serde::{Deserialize, Serialize};
 
 use crate::AppError;

@@ -1,4 +1,6 @@
-use laravel::{db::Condition, model::model, time::Timestamp};
+use laravel::db::Condition;
+use laravel::model::model;
+use laravel::time::Timestamp;
 
 #[model(table = "announcements")]
 pub struct Announcement {

@@ -1,8 +1,6 @@
-use laravel::{
-    db::Builder,
-    model::Relation,
-    search::{Document, Searchable},
-};
+use laravel::db::Builder;
+use laravel::model::Relation;
+use laravel::search::{Document, Searchable};
 
 use crate::models::content::{Anime, Series};
 

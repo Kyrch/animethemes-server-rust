@@ -1,4 +1,5 @@
-use laravel::http::{Next, Request, Response, header::USER_AGENT, middleware};
+use laravel::http::header::USER_AGENT;
+use laravel::http::{Next, Request, Response, middleware};
 
 #[middleware]
 pub async fn require_user_agent(request: Request, next: Next) -> laravel::Result<Response> {
