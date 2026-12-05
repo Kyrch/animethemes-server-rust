@@ -64,10 +64,12 @@ impl HasHashId for Track {
         vec![self.playlist_id, self.id]
     }
 
-    async fn update_hashid(&mut self) -> Result<(), crate::AppError> {
-        let hashid = self.encode_hashid();
-
-        self.update().hashid(Some(hashid)).await?;
+    async fn update_hashid(&self) -> laravel::Result<()> {
+        Track::query()
+            .filter(Track::id.eq(self.id))
+            .update()
+            .hashid(Some(self.encode_hashid()))
+            .await?;
 
         Ok(())
     }

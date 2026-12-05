@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use async_graphql::{Context, Object, Result, ResultExt};
+use async_graphql::{Context, InputObject, Object, Result, ResultExt};
 use laravel::auth::{Auth, EmailVerification, Passwords};
 use laravel::feature;
+use laravel::hash::Password;
 
 use crate::actions::auth::forgot_password::ForgotPassword;
-use crate::actions::auth::login::{LoginAction, LoginInput};
 use crate::actions::auth::register::{Register, RegisterParameters};
 use crate::actions::auth::reset_password::{ResetPassword, ResetPasswordParams};
 use crate::actions::auth::update_user_information::{UpdateUserInformation, UpdateUserInformationInput};
@@ -15,6 +15,18 @@ use crate::graphql::is_development;
 use crate::graphql::types::auth::me::Me;
 use crate::models::auth::User;
 use crate::{AppError, features};
+
+#[derive(InputObject, Clone)]
+#[graphql(name = "LoginInput")]
+pub struct LoginInput {
+    pub email: String,
+
+    #[graphql(secret)]
+    pub password: String,
+
+    #[graphql(default = false)]
+    pub remember: bool,
+}
 
 #[derive(Default)]
 pub struct AuthMutation;
@@ -40,9 +52,12 @@ impl AuthMutation {
     pub async fn login(&self, ctx: &Context<'_>, input: LoginInput) -> Result<Me> {
         let auth = ctx.data::<Auth<User>>()?;
 
-        let user = LoginAction::login(auth, input).await.extend()?;
-
-        auth.login(&user).await?;
+        let user = auth
+            .attempt(input.email.as_str(), &Password::from(input.password))
+            .remember(input.remember)
+            .await
+            .map_err(|e| AppError::from(e))
+            .extend()?;
 
         Ok(user.into())
     }

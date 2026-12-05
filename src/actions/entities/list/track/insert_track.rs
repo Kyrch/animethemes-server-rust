@@ -5,7 +5,6 @@ use laravel::validation::Validate;
 
 use crate::AppError;
 use crate::config::playlists::PlaylistsConfig;
-use crate::models::HasHashId;
 use crate::models::auth::{Roles, User};
 use crate::models::content::{Entry, Video};
 use crate::models::list::{Playlist, Track};
@@ -80,9 +79,9 @@ impl InsertTrackAction {
             }
         }
 
-        transaction.commit().await?;
+        track.refresh().await?;
 
-        track.update_hashid().await?;
+        transaction.commit().await?;
 
         Ok(track)
     }

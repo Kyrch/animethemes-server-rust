@@ -27,6 +27,12 @@ pub struct ThemeDocument {
     #[search(weight = 4)]
     pub anime_synonyms: String,
 
+    #[search(sortable)]
+    pub anime_year: Option<i32>,
+
+    #[search(sortable)]
+    pub anime_season: Option<i32>,
+
     #[search(text, filterable, sortable, weight = 10)]
     pub song_title: Option<String>,
 
@@ -54,6 +60,9 @@ impl From<&Theme> for ThemeDocument {
                 .map(|s| s.text.clone())
                 .collect::<Vec<_>>()
                 .join("\n"),
+
+            anime_year: model.anime.year,
+            anime_season: model.anime.season.clone().map(|v| v as i32),
 
             song_title: model.song.as_ref().and_then(|s| s.title.clone()),
             song_title_native: model.song.as_ref().and_then(|s| s.title_native.clone()),

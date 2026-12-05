@@ -2,6 +2,7 @@ use laravel::event::{Event, listener};
 
 use crate::events::ExampleEvent;
 
+pub mod hashids;
 pub mod reorder_after_delete;
 pub mod verified;
 

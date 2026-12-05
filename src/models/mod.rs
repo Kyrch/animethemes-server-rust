@@ -2,7 +2,6 @@ use std::sync::OnceLock;
 
 use hash_ids::HashIds;
 
-use crate::AppError;
 use crate::config::hashids::HashidsConfig;
 
 pub mod admin;
@@ -28,5 +27,5 @@ pub trait HasHashId {
         hashids.encode(&self.hashids())
     }
 
-    fn update_hashid(&mut self) -> impl Future<Output = Result<(), AppError>> + Send;
+    fn update_hashid(&self) -> impl Future<Output = laravel::Result<()>> + Send;
 }

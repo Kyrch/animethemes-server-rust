@@ -41,11 +41,21 @@ impl Search {
         M: Searchable,
         T: ObjectType + From<M>,
     {
-        let query = query
-            .when_some(filter_by, |query, filter| query.options(json!({"filter_by": filter})))
-            .when(!sort_by.is_empty(), |query| {
-                query.options(json!({"sort_by": sort_by.join(",")}))
-            });
+        let mut options = json!({});
+
+        if let Some(filter) = filter_by {
+            if filter.contains('*') {
+                options["max_filter_by_candidates"] = json!(1000);
+            }
+
+            options["filter_by"] = json!(filter);
+        }
+
+        if !sort_by.is_empty() {
+            options["sort_by"] = json!(sort_by.join(","));
+        }
+
+        let query = query.options(options);
 
         let paginator = query
             .paginate(self.first as u64)

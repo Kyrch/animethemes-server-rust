@@ -52,13 +52,15 @@ impl CreatePlaylistAction {
             ));
         }
 
-        let playlist = create!(Playlist {
+        let mut playlist = create!(Playlist {
             name: params.name.trim(),
             description: params.description.as_deref().map(|d| d.trim()),
             visibility: params.visibility,
             user_id: params.user_id,
         })
         .await?;
+
+        playlist.refresh().await?;
 
         Ok(playlist)
     }
