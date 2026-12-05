@@ -8,6 +8,9 @@ pub struct FeaturesConfig {
     #[env("ALLOW_VIDEO_STREAMS", default = false)]
     pub allow_video_streams: bool,
 
+    #[env("ALLOW_SCRIPT_DOWNLOADING", default = false)]
+    pub allow_script_downloading: bool,
+
     #[env("ALLOW_DISCORD_NOTIFICATIONS", default = false)]
     pub allow_discord_notifications: bool,
 

@@ -23,6 +23,9 @@ pub struct MediaConfig {
     #[env("IMAGE_URL", required)]
     pub image_url: String,
 
-    #[env("SCRIPT_URL", required)]
-    pub script_url: String,
+    #[env("SCRIPT_PATH")]
+    pub script_path: Option<String>,
+
+    #[env("SCRIPT_URL")]
+    pub script_url: Option<String>,
 }

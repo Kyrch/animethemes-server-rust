@@ -1,10 +1,10 @@
+use laravel::prelude::*;
 use laravel::{
-    config,
     model::{BelongsTo, model},
     time::Timestamp,
 };
 
-use crate::{config::media::MediaConfig, models::content::Video};
+use crate::{http::handlers::streams, models::content::Video};
 
 #[model(table = "video_scripts")]
 pub struct VideoScript {
@@ -23,10 +23,7 @@ pub struct VideoScript {
 }
 
 impl VideoScript {
-    pub fn link(&self) -> String {
-        let config = config();
-        let config = config.section::<MediaConfig>();
-
-        format!("{}/{}", config.script_url, self.id)
+    pub fn link(&self) -> laravel::Result<String> {
+        route!(streams::script_download::show, id = self.id)
     }
 }

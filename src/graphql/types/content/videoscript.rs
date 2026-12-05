@@ -20,7 +20,7 @@ impl From<VideoScriptModel> for VideoScript {
         Self {
             id: model.id,
             path: model.path.clone(),
-            link: model.link(),
+            link: model.link().ok().unwrap_or_default(),
         }
     }
 }
