@@ -3,7 +3,7 @@ use laravel::model::create;
 
 use crate::models::auth::{Sanction, Sanctions};
 
-#[seeder(default, without_events)]
+#[seeder(without_events)]
 pub async fn sanctions() -> laravel::Result<()> {
     create_sanction(Sanctions::PlaylistManagement).await?;
     create_sanction(Sanctions::FavoriteManagement).await?;

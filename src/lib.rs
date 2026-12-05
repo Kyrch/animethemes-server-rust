@@ -10,6 +10,7 @@ pub mod events;
 pub mod features;
 pub mod graphql;
 pub mod http;
+pub mod jobs;
 pub mod listeners;
 pub mod macros;
 pub mod models;

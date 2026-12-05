@@ -28,7 +28,7 @@ services:
     worker-rs:
         image: '${APP_IMAGE:-animethemes-server-rs:local}'
         container_name: animethemes-server-rs-worker
-        command: ["queue:work"]
+        command: ["queue:work", "--queue=default,discord"]
         restart: unless-stopped
         env_file: .env
         networks:

@@ -3,7 +3,7 @@ use laravel::model::create;
 
 use crate::models::auth::{Role, Roles};
 
-#[seeder(default, without_events)]
+#[seeder(without_events)]
 pub async fn roles() -> laravel::Result<()> {
     create_role(Roles::Admin, 250000, Some("#1F8B4C"), false).await?;
     create_role(Roles::ContentModerator, 100000, Some("#2E5A88"), false).await?;

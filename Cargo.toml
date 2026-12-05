@@ -29,6 +29,7 @@ hash-ids = "0.3.1"
 subtle = "2.6.1"
 jiff = "0.2"
 laravel-sortable = { version = "0.2.0", default-features = false, features = ["mysql"] }
+serenity = { version = "0.12.5", default-features = false, features = ["model", "rustls_backend"] }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

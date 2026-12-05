@@ -8,6 +8,7 @@ use laravel::auth::{Auth, EmailVerification, Passwords};
 use laravel::axum::Extension;
 use laravel::axum::response::{Html, IntoResponse as AxumIntoResponse};
 use laravel::container::{Inject, singleton};
+use laravel::context;
 use laravel::prelude::*;
 
 use crate::graphql::loaders::loaders::RegisterLoaders;
@@ -56,6 +57,8 @@ pub async fn graphql_handler(
     } else {
         &schemas.public
     };
+
+    context::add_hidden("actor_id", user.as_ref().map(|user| user.id));
 
     let request = req
         .into_inner()
