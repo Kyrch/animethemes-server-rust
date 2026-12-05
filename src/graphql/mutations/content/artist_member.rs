@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::{Auth, Authorizable};
 
 use crate::AppError;
@@ -23,7 +23,8 @@ impl ArtistMemberMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let model = if let Some(id) = id {
             Some(
@@ -31,7 +32,8 @@ impl ArtistMemberMutation {
                     .with((ArtistMemberModel::artist, ArtistMemberModel::member))
                     .find(id)
                     .await?
-                    .ok_or_else(|| Error::from(AppError::NotFound))?,
+                    .ok_or(AppError::NotFound)
+                    .extend()?,
             )
         } else {
             None
@@ -62,13 +64,15 @@ impl ArtistMemberMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let artistmember = ArtistMemberModel::query()
             .with((ArtistMemberModel::artist, ArtistMemberModel::member))
             .find(id)
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(
             ArtistPolicy::detach_member,

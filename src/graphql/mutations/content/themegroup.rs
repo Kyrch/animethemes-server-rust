@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::{Auth, Authorizable};
 
 use crate::AppError;
@@ -23,14 +23,16 @@ impl ThemeGroupMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let model = if let Some(id) = id {
             Some(
                 ThemeGroupModel::query()
                     .find(id)
                     .await?
-                    .ok_or_else(|| Error::from(AppError::NotFound))?,
+                    .ok_or(AppError::NotFound)
+                    .extend()?,
             )
         } else {
             None
@@ -58,12 +60,14 @@ impl ThemeGroupMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let group = ThemeGroupModel::query()
             .find(id)
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(ThemeGroupPolicy::delete, &group)
             .await

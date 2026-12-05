@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::Auth;
 
 use crate::AppError;
@@ -22,7 +22,8 @@ impl RatingMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let model = RatingAction::rate_entry(RateEntryActionParameters {
             entry_id,
@@ -41,7 +42,8 @@ impl RatingMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         RatingAction::delete_all(user.id).await.extend()?;
 

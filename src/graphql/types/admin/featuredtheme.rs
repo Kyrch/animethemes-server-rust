@@ -1,8 +1,7 @@
 use async_graphql::dataloader::DataLoader;
-use async_graphql::{ComplexObject, Context, Error, Result, SimpleObject};
+use async_graphql::{ComplexObject, Context, Result, SimpleObject};
 use laravel::time::Timestamp;
 
-use crate::AppError;
 use crate::graphql::loaders::content::global::entry::EntryLoader;
 use crate::graphql::loaders::content::global::user::UserLoader;
 use crate::graphql::loaders::content::global::video::VideoLoader;
@@ -49,12 +48,9 @@ impl FeaturedTheme {
 
         let loader = ctx.data_unchecked::<DataLoader<EntryLoader>>();
 
-        let model = loader
-            .load_one(entry_id)
-            .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+        let model = loader.load_one(entry_id).await?;
 
-        Ok(Some(model.into()))
+        Ok(model.map(Into::into))
     }
 
     async fn video(&self, ctx: &Context<'_>) -> Result<Option<Video>> {
@@ -64,12 +60,9 @@ impl FeaturedTheme {
 
         let loader = ctx.data_unchecked::<DataLoader<VideoLoader>>();
 
-        let model = loader
-            .load_one(video_id)
-            .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+        let model = loader.load_one(video_id).await?;
 
-        Ok(Some(model.into()))
+        Ok(model.map(Into::into))
     }
 
     async fn user(&self, ctx: &Context<'_>) -> Result<Option<User>> {

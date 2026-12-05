@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::{Auth, Authorizable};
 
 use crate::AppError;
@@ -24,7 +24,8 @@ impl FavoriteMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         user.authorize(FavoritePolicy::create, ())
             .await
@@ -51,12 +52,14 @@ impl FavoriteMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let favorite = FavoriteModel::query()
             .find(id)
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(FavoritePolicy::update, &favorite)
             .await

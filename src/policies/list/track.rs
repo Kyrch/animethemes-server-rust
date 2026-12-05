@@ -10,6 +10,10 @@ pub struct PlaylistTrackPolicy;
 #[policy]
 impl PlaylistTrackPolicy {
     fn before(user: &User, ability: &str) -> Option<bool> {
+        if has_any_role(&user.roles, &[Roles::Admin]) {
+            return Some(true);
+        }
+
         if matches!(ability, "create" | "update" | "delete") {
             if get_sanction(&user.sanctions, &[Sanctions::PlaylistManagement]).is_some() {
                 return Some(false);

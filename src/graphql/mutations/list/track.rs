@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::{Auth, Authorizable};
 use laravel::feature;
 
@@ -26,7 +26,8 @@ impl PlaylistTrackMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         if !feature::active(features::allow_playlist_management).await? {
             return Err(AppError::ForbiddenWithMessage("Feature disabled".to_string())).extend()?;
@@ -36,7 +37,8 @@ impl PlaylistTrackMutation {
             .filter(PlaylistModel::hashid.eq(playlist))
             .first()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(PlaylistTrackPolicy::create, &playlist)
             .await
@@ -59,7 +61,8 @@ impl PlaylistTrackMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         if !feature::active(features::allow_playlist_management).await? {
             return Err(AppError::ForbiddenWithMessage("Feature disabled".to_string())).extend()?;
@@ -69,7 +72,8 @@ impl PlaylistTrackMutation {
             .filter(PlaylistModel::hashid.eq(playlist))
             .first()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(PlaylistTrackPolicy::update, &playlist)
             .await
@@ -80,7 +84,8 @@ impl PlaylistTrackMutation {
             .filter(Track::hashid.eq(id))
             .first()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         let track = UpdateTrackAction::update(track, input).await.extend()?;
 
@@ -92,7 +97,8 @@ impl PlaylistTrackMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         if !feature::active(features::allow_playlist_management).await? {
             return Err(AppError::ForbiddenWithMessage("Feature disabled".to_string())).extend()?;
@@ -102,7 +108,8 @@ impl PlaylistTrackMutation {
             .filter(PlaylistModel::hashid.eq(playlist))
             .first()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(PlaylistTrackPolicy::delete, &playlist)
             .await
@@ -113,7 +120,8 @@ impl PlaylistTrackMutation {
             .filter(Track::hashid.eq(id))
             .first()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         DeleteTrackAction::delete(track).await.extend()?;
 

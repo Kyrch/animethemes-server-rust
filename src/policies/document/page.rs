@@ -11,6 +11,14 @@ pub struct PagePolicy;
 
 #[policy]
 impl PagePolicy {
+    fn before(user: &User, _ability: &str) -> Option<bool> {
+        if has_any_role(&user.roles, &[Roles::Admin]) {
+            return Some(true);
+        }
+
+        None
+    }
+
     pub fn view_any(_user: Option<&User>) -> Access {
         Access::allow()
     }

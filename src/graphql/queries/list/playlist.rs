@@ -1,5 +1,5 @@
 use async_graphql::connection::{Connection, EmptyFields, OpaqueCursor};
-use async_graphql::{Context, Error, InputObject, Object, Result, ResultExt};
+use async_graphql::{Context, InputObject, Object, Result, ResultExt};
 use laravel::auth::Auth;
 use laravel::db::Direction;
 
@@ -31,7 +31,8 @@ impl PlaylistQuery {
             .filter(PlaylistModel::hashid.eq(id))
             .first()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         auth.authorize(PlaylistPolicy::view, &playlist)
             .await

@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::{Auth, Authorizable};
 
 use crate::AppError;
@@ -23,7 +23,8 @@ impl AnimeStudioMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let model = if let Some(id) = id {
             Some(
@@ -31,7 +32,8 @@ impl AnimeStudioMutation {
                     .with((AnimeStudioModel::anime, AnimeStudioModel::studio))
                     .find(id)
                     .await?
-                    .ok_or_else(|| Error::from(AppError::NotFound))?,
+                    .ok_or(AppError::NotFound)
+                    .extend()?,
             )
         } else {
             None
@@ -59,13 +61,15 @@ impl AnimeStudioMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let animestudio = AnimeStudioModel::query()
             .with((AnimeStudioModel::anime, AnimeStudioModel::studio))
             .find(id)
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+            .ok_or(AppError::NotFound)
+            .extend()?;
 
         user.authorize(AnimePolicy::detach_studio, (&animestudio.anime, &animestudio.studio))
             .await

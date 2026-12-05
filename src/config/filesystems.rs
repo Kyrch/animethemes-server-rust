@@ -5,11 +5,11 @@ use laravel::config::{self, Env};
 pub fn filesystems(env: &Env) -> Filesystems {
     let mut filesystems = Filesystems::from_env(env);
 
-    if let Some(disk) = s3_disk(env, "AUDIOS_NYC") {
+    if let Some(disk) = s3_disk(env, "AUDIO_NYC") {
         filesystems.add_disk("audios_nyc", disk);
     }
 
-    if let Some(disk) = s3_disk(env, "VIDEOS_NYC") {
+    if let Some(disk) = s3_disk(env, "VIDEO_NYC") {
         filesystems.add_disk("videos_nyc", disk);
     }
 
@@ -21,7 +21,7 @@ pub fn filesystems(env: &Env) -> Filesystems {
         filesystems.add_disk("script", disk);
     }
 
-    if let Some(disk) = s3_disk(env, "IMAGES") {
+    if let Some(disk) = s3_disk(env, "IMAGE") {
         filesystems.add_disk("images", disk);
     }
 

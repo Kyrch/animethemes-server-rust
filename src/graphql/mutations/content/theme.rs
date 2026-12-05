@@ -1,4 +1,4 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
+use async_graphql::{Context, Object, Result, ResultExt};
 use laravel::auth::{Auth, Authorizable};
 
 use crate::AppError;
@@ -18,15 +18,11 @@ impl ThemeMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let model = if let Some(id) = id {
-            Some(
-                ThemeModel::query()
-                    .find(id)
-                    .await?
-                    .ok_or_else(|| Error::from(AppError::NotFound))?,
-            )
+            Some(ThemeModel::query().find(id).await?.ok_or(AppError::NotFound).extend()?)
         } else {
             None
         };
@@ -53,12 +49,10 @@ impl ThemeMutation {
             .data::<Auth<User>>()?
             .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::Unauthenticated))?;
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
-        let theme = ThemeModel::query()
-            .find(id)
-            .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
+        let theme = ThemeModel::query().find(id).await?.ok_or(AppError::NotFound).extend()?;
 
         user.authorize(ThemePolicy::delete, &theme)
             .await
