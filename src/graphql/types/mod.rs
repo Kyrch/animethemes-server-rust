@@ -14,7 +14,12 @@ pub mod auth;
 pub mod content;
 pub mod document;
 pub mod list;
+mod sometimes;
+mod timestamp;
 pub mod user;
+
+pub use sometimes::Sometimes;
+pub use timestamp::Timestamp;
 
 #[derive(SimpleObject)]
 #[graphql(concrete(name = "AnimePagination", params(Anime)))]

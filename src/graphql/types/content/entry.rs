@@ -1,15 +1,13 @@
 use async_graphql::connection::{Connection, Edge, EmptyFields};
-use async_graphql::dataloader::DataLoader;
 use async_graphql::{ComplexObject, Context, Result, SimpleObject};
 
-use crate::entities::content::entry;
 use crate::graphql::loaders::content::entry::entry_videos::EntryVideosLoader;
 use crate::graphql::loaders::content::global::theme::ThemeLoader;
-use crate::graphql::types::content::entry_video::{
-    EntryVideoConnection, EntryVideoEdge, EntryVideoEdgeFields,
-};
+use crate::graphql::loaders::loaders::SharedDataLoader;
+use crate::graphql::types::content::entry_video::{EntryVideoConnection, EntryVideoEdge, EntryVideoEdgeFields};
 use crate::graphql::types::content::theme::Theme;
 use crate::graphql::types::content::video::Video;
+use crate::models::content::Entry as EntryModel;
 
 /// Represents a version of a theme.
 ///
@@ -40,12 +38,9 @@ pub struct Entry {
 #[ComplexObject]
 impl Entry {
     async fn theme(&self, ctx: &Context<'_>) -> Result<Theme> {
-        let loader = ctx.data_unchecked::<DataLoader<ThemeLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<ThemeLoader>>();
 
-        let theme = loader
-            .load_one(self.theme_id)
-            .await?
-            .ok_or("Theme not found")?;
+        let theme = loader.load_one(self.theme_id).await?.ok_or("Theme not found")?;
 
         Ok(theme.into())
     }
@@ -53,17 +48,8 @@ impl Entry {
     async fn videos(
         &self,
         ctx: &Context<'_>,
-    ) -> Result<
-        Connection<
-            u64,
-            Video,
-            EmptyFields,
-            EntryVideoEdgeFields,
-            EntryVideoConnection,
-            EntryVideoEdge,
-        >,
-    > {
-        let loader = ctx.data_unchecked::<DataLoader<EntryVideosLoader>>();
+    ) -> Result<Connection<u64, Video, EmptyFields, EntryVideoEdgeFields, EntryVideoConnection, EntryVideoEdge>> {
+        let loader = ctx.data_unchecked::<SharedDataLoader<EntryVideosLoader>>();
 
         let rows = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -85,8 +71,8 @@ impl Entry {
     }
 }
 
-impl From<entry::Model> for Entry {
-    fn from(model: entry::Model) -> Self {
+impl From<EntryModel> for Entry {
+    fn from(model: EntryModel) -> Self {
         Self {
             id: model.id,
             theme_id: model.theme_id,

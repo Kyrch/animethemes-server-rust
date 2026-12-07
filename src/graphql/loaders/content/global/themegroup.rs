@@ -1,22 +1,19 @@
 use std::collections::HashMap;
 
 use async_graphql::dataloader::Loader;
-use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 
-use crate::entities::content::themegroup;
+use crate::models::content::ThemeGroup;
 
-pub struct ThemeGroupLoader {
-    pub db: DatabaseConnection,
-}
+pub struct ThemeGroupLoader {}
 
 impl Loader<u64> for ThemeGroupLoader {
-    type Value = themegroup::Model;
-    type Error = sea_orm::DbErr;
+    type Value = ThemeGroup;
+    type Error = laravel::Error;
 
     async fn load(&self, keys: &[u64]) -> Result<HashMap<u64, Self::Value>, Self::Error> {
-        let models = themegroup::Entity::find()
-            .filter(themegroup::Column::Id.is_in(keys.iter().copied()))
-            .all(&self.db)
+        let models = ThemeGroup::query()
+            .filter(ThemeGroup::id.is_in(keys.iter().copied()))
+            .get()
             .await?;
 
         Ok(models.into_iter().map(|model| (model.id, model)).collect())

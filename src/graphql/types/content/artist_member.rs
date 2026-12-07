@@ -1,11 +1,12 @@
 use async_graphql::connection::{ConnectionNameType, EdgeNameType};
-use async_graphql::dataloader::DataLoader;
 use async_graphql::{ComplexObject, Context, OutputType, Result, SimpleObject};
+use laravel::time::Timestamp;
 
-use crate::entities::content::artist_members;
 use crate::graphql::loaders::content::global::artist::ArtistLoader;
+use crate::graphql::loaders::loaders::SharedDataLoader;
 use crate::graphql::types::content::artist::Artist;
 use crate::graphql::utils::format_datetime;
+use crate::models::content::ArtistMember as ArtistMemberModel;
 
 #[derive(SimpleObject)]
 #[graphql(complex)]
@@ -20,26 +21,20 @@ pub struct ArtistMemberEdgeFields {
     pub relevance: i32,
 
     #[graphql(skip)]
-    pub created_at: time::OffsetDateTime,
+    pub created_at: Timestamp,
     #[graphql(skip)]
-    pub updated_at: time::OffsetDateTime,
+    pub updated_at: Timestamp,
 }
 
 #[ComplexObject]
 impl ArtistMemberEdgeFields {
     /// The date that the resource was created
-    async fn created_at(
-        &self,
-        #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String,
-    ) -> Result<String> {
+    async fn created_at(&self, #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String) -> Result<String> {
         format_datetime(&self.created_at, &format)
     }
 
     /// The date that the resource was updated
-    async fn updated_at(
-        &self,
-        #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String,
-    ) -> Result<String> {
+    async fn updated_at(&self, #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String) -> Result<String> {
         format_datetime(&self.updated_at, &format)
     }
 }
@@ -57,30 +52,24 @@ pub struct ArtistMember {
 #[ComplexObject]
 impl ArtistMember {
     async fn artist(&self, ctx: &Context<'_>) -> Result<Artist> {
-        let loader = ctx.data_unchecked::<DataLoader<ArtistLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<ArtistLoader>>();
 
-        let model = loader
-            .load_one(self.artist_id)
-            .await?
-            .ok_or("Artist not found")?;
+        let model = loader.load_one(self.artist_id).await?.ok_or("Artist not found")?;
 
         Ok(model.into())
     }
 
     async fn member(&self, ctx: &Context<'_>) -> Result<Artist> {
-        let loader = ctx.data_unchecked::<DataLoader<ArtistLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<ArtistLoader>>();
 
-        let model = loader
-            .load_one(self.member_id)
-            .await?
-            .ok_or("Member not found")?;
+        let model = loader.load_one(self.member_id).await?.ok_or("Member not found")?;
 
         Ok(model.into())
     }
 }
 
-impl From<artist_members::Model> for ArtistMember {
-    fn from(model: artist_members::Model) -> Self {
+impl From<ArtistMemberModel> for ArtistMember {
+    fn from(model: ArtistMemberModel) -> Self {
         Self {
             id: model.id,
             artist_id: model.artist_id,

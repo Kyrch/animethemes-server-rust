@@ -1,17 +1,15 @@
 use std::collections::HashMap;
 
 use async_graphql::dataloader::Loader;
-use sea_orm::{ColumnTrait, Condition, DatabaseConnection, EntityTrait, QueryFilter, Select};
+use laravel::db::{Builder, Condition};
 
-use crate::entities::list::track;
 use crate::graphql::enums::sort::GraphQLSort;
 use crate::graphql::enums::sort::list::track_sort::PlaylistTrackSort;
 use crate::graphql::loaders::group_by_query;
 use crate::graphql::types::list::playlist::PlaylistTracksFilterInput;
+use crate::models::list::Track;
 
-pub struct PlaylistTracksLoader {
-    pub db: DatabaseConnection,
-}
+pub struct PlaylistTracksLoader {}
 
 #[derive(Clone, Eq, PartialEq, Debug, Hash)]
 pub struct PlaylistTracksLoaderQuery {
@@ -21,24 +19,22 @@ pub struct PlaylistTracksLoaderQuery {
 
 impl PlaylistTracksLoaderQuery {
     fn condition(&self) -> Condition {
-        let mut condition = Condition::all()
-            .add(track::Column::EntryId.is_not_null())
-            .add(track::Column::VideoId.is_not_null());
+        let mut condition = Track::entry_id.is_not_null() & Track::video_id.is_not_null();
 
         if let Some(filter) = &self.filter {
             if let Some(entry_id) = filter.entry_id.clone() {
-                condition = condition.add(track::Column::EntryId.eq(entry_id));
+                condition &= Track::entry_id.eq(entry_id);
             }
 
             if let Some(video_id) = filter.video_id.clone() {
-                condition = condition.add(track::Column::VideoId.eq(video_id));
+                condition &= Track::video_id.eq(video_id);
             }
         }
 
         condition
     }
 
-    fn sort(&self, mut query: Select<track::Entity>) -> Select<track::Entity> {
+    fn sort(&self, mut query: Builder<Track>) -> Builder<Track> {
         if let Some(sorts) = &self.sort {
             for sort in sorts {
                 query = sort.apply_sort(query);
@@ -56,8 +52,8 @@ pub struct PlaylistTracksLoaderKey {
 }
 
 impl Loader<PlaylistTracksLoaderKey> for PlaylistTracksLoader {
-    type Value = Vec<track::Model>;
-    type Error = sea_orm::DbErr;
+    type Value = Vec<Track>;
+    type Error = laravel::Error;
 
     async fn load(
         &self,
@@ -71,13 +67,13 @@ impl Loader<PlaylistTracksLoaderKey> for PlaylistTracksLoader {
         for (query, group_keys) in groups {
             let ids = group_keys.iter().map(|key| key.key).collect::<Vec<_>>();
 
-            let builder = track::Entity::find()
-                .filter(track::Column::PlaylistId.is_in(ids))
+            let builder = Track::query()
+                .filter(Track::playlist_id.is_in(ids))
                 .filter(query.condition());
 
             let builder = query.sort(builder);
 
-            let models = builder.all(&self.db).await?;
+            let models = builder.get().await?;
 
             let keys_by_id: HashMap<u64, &PlaylistTracksLoaderKey> =
                 group_keys.into_iter().map(|key| (key.key, key)).collect();

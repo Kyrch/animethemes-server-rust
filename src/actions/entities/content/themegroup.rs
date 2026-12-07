@@ -1,32 +1,21 @@
 use async_graphql::InputObject;
-use loco_rs::app::AppContext;
-use sea_orm::{ActiveModelTrait, ModelTrait, TryIntoModel};
-use validator::Validate;
+use laravel::validation::Validate;
 
-use crate::actions::entities::{optional, optional_string};
-use crate::entities::content::themegroup;
-use crate::events::content::themegroup_created::ThemeGroupCreated;
-use crate::events::content::themegroup_deleting::ThemeGroupDeleting;
-use crate::events::content::themegroup_updated::ThemeGroupUpdated;
-use crate::middlewares::current_user::CurrentUser;
-use crate::rules::validate_required_string;
-use crate::{AppError, events};
+use crate::AppError;
+use crate::actions::entities::BuilderExt;
+use crate::models::auth::User;
+use crate::models::content::ThemeGroup;
 
 #[derive(InputObject, Validate)]
 #[graphql(name = "SaveThemeGroupInput")]
 pub struct SaveThemeGroupInput {
-    #[validate(length(
-        min = 1,
-        max = 192,
-        message = "The name must be between 1 and 192 characters."
-    ))]
+    #[graphql(skip)]
+    pub id: Option<u64>,
+
+    #[validate(required_without(id), min_length(1), max_length(192))]
     pub name: Option<String>,
 
-    #[validate(length(
-        min = 1,
-        max = 15,
-        message = "The slug must be between 1 and 15 characters."
-    ))]
+    #[validate(required_without(id), min_length(1), max_length(15))]
     pub slug: Option<String>,
 }
 
@@ -34,83 +23,28 @@ pub struct SaveThemeGroupAction;
 
 impl SaveThemeGroupAction {
     pub async fn save(
-        ctx: &AppContext,
-        group: Option<themegroup::Model>,
-        input: SaveThemeGroupInput,
-        user: &CurrentUser,
-    ) -> Result<themegroup::Model, AppError> {
-        let mut errors = input.validate().err().unwrap_or_default();
+        group: Option<ThemeGroup>,
+        mut input: SaveThemeGroupInput,
+        _user: &User,
+    ) -> Result<ThemeGroup, AppError> {
+        input.id = group.as_ref().map(|a| a.id);
 
-        if group.is_none() {
-            validate_required_string(
-                &mut errors,
-                "name",
-                input.name.as_deref(),
-                "The name is required.",
-            );
+        input.validate().await.map_err(AppError::from)?;
 
-            validate_required_string(
-                &mut errors,
-                "slug",
-                input.slug.as_deref(),
-                "The slug is required.",
-            );
-        }
+        let values = ThemeGroup::create()
+            .when_some(input.name, |b, v| b.name(v))
+            .when_some(input.slug, |b, v| b.slug(v));
 
-        if !errors.is_empty() {
-            return Err(AppError::Validation(errors));
-        }
-
-        let old_group = group.as_ref().cloned();
-
-        let group = themegroup::ActiveModel {
-            id: optional(group.as_ref().map(|a| a.id)),
-            name: optional_string(input.name),
-            slug: optional_string(input.slug),
-            ..Default::default()
+        let group = match group {
+            Some(group) => ThemeGroup::update_or_create(ThemeGroup::id.eq(group.id), values).await?,
+            None => values.await?,
         };
-
-        let group = group.save(&ctx.db).await?.try_into_model()?;
-
-        if let Some(old_group) = old_group {
-            events::dispatch(
-                ctx,
-                ThemeGroupUpdated {
-                    old_group: old_group,
-                    new_group: group.clone(),
-                    user: Some(user.clone()),
-                },
-            )
-            .await;
-        } else {
-            events::dispatch(
-                ctx,
-                ThemeGroupCreated {
-                    group: group.clone(),
-                    user: Some(user.clone()),
-                },
-            )
-            .await;
-        }
 
         Ok(group)
     }
 
-    pub async fn delete(
-        ctx: &AppContext,
-        group: themegroup::Model,
-        user: &CurrentUser,
-    ) -> Result<(), AppError> {
-        events::dispatch(
-            ctx,
-            ThemeGroupDeleting {
-                group: group.clone(),
-                user: Some(user.clone()),
-            },
-        )
-        .await;
-
-        group.delete(&ctx.db).await?;
+    pub async fn delete(group: ThemeGroup, _user: &User) -> Result<(), AppError> {
+        group.delete().await?;
 
         Ok(())
     }

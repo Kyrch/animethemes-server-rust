@@ -1,8 +1,5 @@
 pub mod anime;
-pub mod anime_series;
-pub mod anime_studios;
 pub mod artist;
-pub mod artist_member;
 pub mod entry;
 pub mod resource;
 pub mod series;

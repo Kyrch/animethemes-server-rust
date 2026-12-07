@@ -1,16 +1,12 @@
-use async_graphql::{Context, Error, Object, Result, ResultExt};
-use loco_rs::app::AppContext;
-use sea_orm::{DatabaseConnection, EntityTrait};
+use async_graphql::{Context, Object, Result, ResultExt};
+use laravel::auth::{Auth, Authorizable};
 
 use crate::AppError;
-use crate::actions::entities::content::anime_studio::{
-    SaveAnimeStudioAction, SaveAnimeStudioInput,
-};
-use crate::entities::content::anime_studios;
+use crate::actions::entities::content::anime_studio::{SaveAnimeStudioAction, SaveAnimeStudioInput};
 use crate::graphql::types::content::anime_studios::AnimeStudio;
-use crate::middlewares::current_user::CurrentUser;
-use crate::policies::content::anime_studios::AnimeStudioPolicy;
-use crate::policies::{Policy, PolicyAction};
+use crate::models::auth::User;
+use crate::models::content::AnimeStudio as AnimeStudioModel;
+use crate::policies::content::anime::AnimePolicy;
 
 #[derive(Default)]
 pub struct AnimeStudioMutation;
@@ -24,59 +20,63 @@ impl AnimeStudioMutation {
         input: SaveAnimeStudioInput,
     ) -> Result<AnimeStudio> {
         let user = ctx
-            .data::<CurrentUser>()
-            .map_err(|_| Error::from(AppError::Unauthenticated))?;
-
-        let db = ctx.data::<DatabaseConnection>()?;
+            .data::<Auth<User>>()?
+            .user()
+            .await?
+            .ok_or(AppError::Unauthenticated)
+            .extend()?;
 
         let model = if let Some(id) = id {
             Some(
-                anime_studios::Entity::find_by_id(id)
-                    .one(db)
+                AnimeStudioModel::query()
+                    .with((AnimeStudioModel::anime, AnimeStudioModel::studio))
+                    .find(id)
                     .await?
-                    .ok_or_else(|| Error::from(AppError::NotFound))?,
+                    .ok_or(AppError::NotFound)
+                    .extend()?,
             )
         } else {
             None
         };
 
         if let Some(animestudio) = &model {
-            AnimeStudioPolicy::check(Some(user), PolicyAction::Update, Some(animestudio))
-                .authorize()
+            user.authorize(AnimePolicy::update_studio, (&animestudio.anime, &animestudio.studio))
+                .await
+                .map_err(AppError::from)
                 .extend()?;
         } else {
-            AnimeStudioPolicy::check(Some(user), PolicyAction::Create, None)
-                .authorize()
+            user.authorize(AnimePolicy::attach_studio, ())
+                .await
+                .map_err(AppError::from)
                 .extend()?;
         }
 
-        let animestudio =
-            SaveAnimeStudioAction::save(ctx.data_unchecked::<AppContext>(), model, input, &user)
-                .await
-                .extend()?;
+        let animestudio = SaveAnimeStudioAction::save(model, input, &user).await.extend()?;
 
         Ok(animestudio.into())
     }
 
     async fn delete_anime_studio(&self, ctx: &Context<'_>, id: u64) -> Result<bool> {
         let user = ctx
-            .data::<CurrentUser>()
-            .map_err(|_| Error::from(AppError::Unauthenticated))?;
-
-        let db = ctx.data::<DatabaseConnection>()?;
-
-        let animestudio = anime_studios::Entity::find_by_id(id)
-            .one(db)
+            .data::<Auth<User>>()?
+            .user()
             .await?
-            .ok_or_else(|| Error::from(AppError::NotFound))?;
-
-        AnimeStudioPolicy::check(Some(user), PolicyAction::Delete, Some(&animestudio))
-            .authorize()
+            .ok_or(AppError::Unauthenticated)
             .extend()?;
 
-        SaveAnimeStudioAction::delete(ctx.data_unchecked::<AppContext>(), animestudio, &user)
+        let animestudio = AnimeStudioModel::query()
+            .with((AnimeStudioModel::anime, AnimeStudioModel::studio))
+            .find(id)
+            .await?
+            .ok_or(AppError::NotFound)
+            .extend()?;
+
+        user.authorize(AnimePolicy::detach_studio, (&animestudio.anime, &animestudio.studio))
             .await
+            .map_err(AppError::from)
             .extend()?;
+
+        SaveAnimeStudioAction::delete(animestudio, &user).await.extend()?;
 
         Ok(true)
     }

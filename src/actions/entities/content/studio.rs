@@ -1,109 +1,46 @@
 use async_graphql::InputObject;
-use loco_rs::app::AppContext;
-use sea_orm::{ActiveModelTrait, ModelTrait, TryIntoModel};
-use validator::Validate;
+use laravel::validation::Validate;
 
-use crate::actions::entities::{optional, optional_string};
-use crate::entities::content::studio;
-use crate::events::content::studio_created::StudioCreated;
-use crate::events::content::studio_deleting::StudioDeleting;
-use crate::events::content::studio_updated::StudioUpdated;
-use crate::middlewares::current_user::CurrentUser;
-use crate::rules::validate_required_string;
-use crate::{AppError, events};
+use crate::AppError;
+use crate::actions::entities::BuilderExt;
+use crate::models::auth::User;
+use crate::models::content::Studio;
 
 #[derive(InputObject, Validate)]
 #[graphql(name = "SaveStudioInput")]
 pub struct SaveStudioInput {
-    #[validate(length(
-        min = 1,
-        max = 192,
-        message = "The name must be between 1 and 192 characters."
-    ))]
+    #[graphql(skip)]
+    pub id: Option<u64>,
+
+    #[validate(required_without(id), min_length(1), max_length(192))]
     pub name: Option<String>,
 
-    #[validate(length(
-        min = 1,
-        max = 192,
-        message = "The slug must be between 1 and 192 characters."
-    ))]
+    #[validate(required_without(id), min_length(1), max_length(192))]
     pub slug: Option<String>,
 }
 
 pub struct SaveStudioAction;
 
 impl SaveStudioAction {
-    pub async fn save(
-        ctx: &AppContext,
-        studio: Option<studio::Model>,
-        input: SaveStudioInput,
-        user: &CurrentUser,
-    ) -> Result<studio::Model, AppError> {
-        let mut errors = input.validate().err().unwrap_or_default();
+    pub async fn save(studio: Option<Studio>, mut input: SaveStudioInput, _user: &User) -> Result<Studio, AppError> {
+        input.id = studio.as_ref().map(|a| a.id);
 
-        if studio.is_none() {
-            validate_required_string(
-                &mut errors,
-                "name",
-                input.name.as_deref(),
-                "The name is required.",
-            );
-        }
+        input.validate().await.map_err(AppError::from)?;
 
-        if !errors.is_empty() {
-            return Err(AppError::Validation(errors));
-        }
+        let values = Studio::create()
+            .when_some(input.name, |b, v| b.name(v))
+            .when_some(input.slug, |b, v| b.slug(v));
 
-        let old_studio = studio.as_ref().cloned();
-
-        let studio = studio::ActiveModel {
-            id: optional(studio.as_ref().map(|s| s.id)),
-            name: optional_string(input.name),
-            slug: optional_string(input.slug),
-            ..Default::default()
+        let studio = match studio {
+            Some(studio) => Studio::update_or_create(Studio::id.eq(studio.id), values).await?,
+            None => values.await?,
         };
-
-        let studio = studio.save(&ctx.db).await?.try_into_model()?;
-
-        if let Some(old_studio) = old_studio {
-            events::dispatch(
-                ctx,
-                StudioUpdated {
-                    old_studio: old_studio,
-                    new_studio: studio.clone(),
-                    user: Some(user.clone()),
-                },
-            )
-            .await;
-        } else {
-            events::dispatch(
-                ctx,
-                StudioCreated {
-                    studio: studio.clone(),
-                    user: Some(user.clone()),
-                },
-            )
-            .await;
-        }
 
         Ok(studio)
     }
 
-    pub async fn delete(
-        ctx: &AppContext,
-        studio: studio::Model,
-        user: &CurrentUser,
-    ) -> Result<(), AppError> {
-        events::dispatch(
-            ctx,
-            StudioDeleting {
-                studio: studio.clone(),
-                user: Some(user.clone()),
-            },
-        )
-        .await;
-
-        studio.delete(&ctx.db).await?;
+    pub async fn delete(studio: Studio, _user: &User) -> Result<(), AppError> {
+        studio.delete().await?;
 
         Ok(())
     }

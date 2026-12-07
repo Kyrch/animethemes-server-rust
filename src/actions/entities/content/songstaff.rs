@@ -1,130 +1,66 @@
-use async_graphql::{InputObject, MaybeUndefined};
-use loco_rs::app::AppContext;
-use sea_orm::{ActiveModelTrait, ModelTrait, TryIntoModel};
-use validator::{Validate, ValidationError};
+use async_graphql::InputObject;
+use laravel::validation::Validate;
 
-use crate::actions::entities::{nullable, nullable_string, optional, optional_string};
-use crate::entities::content::song_staff;
-use crate::events::content::songstaff_created::SongStaffCreated;
-use crate::events::content::songstaff_deleting::SongStaffDeleting;
-use crate::events::content::songstaff_updated::SongStaffUpdated;
-use crate::middlewares::current_user::CurrentUser;
-use crate::rules::*;
-use crate::{AppError, events};
+use crate::AppError;
+use crate::actions::entities::BuilderExt;
+use crate::graphql::types::Sometimes;
+use crate::models::auth::User;
+use crate::models::content::SongStaff;
 
 #[derive(InputObject, Validate)]
 #[graphql(name = "SaveSongStaffInput")]
 pub struct SaveSongStaffInput {
-    pub song_id: Option<u64>,
-    pub artist_id: Option<u64>,
-    pub member_id: MaybeUndefined<u64>,
+    #[graphql(skip)]
+    pub id: Option<u64>,
 
-    #[validate(length(
-        min = 1,
-        max = 192,
-        message = "The role must be between 1 and 192 characters."
-    ))]
+    #[validate(required_without(id))]
+    pub song_id: Option<u64>,
+
+    #[validate(required_without(id))]
+    pub artist_id: Option<u64>,
+
+    pub member_id: Sometimes<Option<u64>>,
+
+    #[validate(min_length(1), max_length(192))]
     pub role: Option<String>,
 
-    #[validate(custom(
-        function = "string::validate_length::<1, 192>",
-        message = "The alias must be between 1 and 192 characters."
-    ))]
-    pub alias: MaybeUndefined<String>,
+    #[validate(min_length(1), max_length(192))]
+    pub alias: Sometimes<Option<String>>,
 
-    #[validate(custom(
-        function = "string::validate_length::<1, 192>",
-        message = "The as must be between 1 and 192 characters."
-    ))]
-    pub r#as: MaybeUndefined<String>,
+    #[validate(min_length(1), max_length(192))]
+    pub r#as: Sometimes<Option<String>>,
 }
 
 pub struct SaveSongStaffAction;
 
 impl SaveSongStaffAction {
     pub async fn save(
-        ctx: &AppContext,
-        staff: Option<song_staff::Model>,
-        input: SaveSongStaffInput,
-        user: &CurrentUser,
-    ) -> Result<song_staff::Model, AppError> {
-        let mut errors = input.validate().err().unwrap_or_default();
+        staff: Option<SongStaff>,
+        mut input: SaveSongStaffInput,
+        _user: &User,
+    ) -> Result<SongStaff, AppError> {
+        input.id = staff.as_ref().map(|a| a.id);
 
-        if staff.is_none() {
-            if input.song_id.is_none() {
-                errors.add(
-                    "songId",
-                    ValidationError::new("required").with_message("The songId is required.".into()),
-                );
-            }
+        input.validate().await.map_err(AppError::from)?;
 
-            if input.artist_id.is_none() {
-                errors.add(
-                    "artistId",
-                    ValidationError::new("required")
-                        .with_message("The artistId is required.".into()),
-                );
-            }
-        }
+        let values = SongStaff::create()
+            .when_some(input.song_id, |b, v| b.song_id(v))
+            .when_some(input.artist_id, |b, v| b.artist_id(v))
+            .when_some(input.role, |b, v| b.role(v))
+            .when_defined(input.member_id, |b, v| b.member_id(v))
+            .when_defined(input.alias, |b, v| b.alias(v))
+            .when_defined(input.r#as, |b, v| b.r#as(v));
 
-        if !errors.is_empty() {
-            return Err(AppError::Validation(errors));
-        }
-
-        let old_staff = staff.as_ref().cloned();
-
-        let staff = song_staff::ActiveModel {
-            id: optional(staff.as_ref().map(|s| s.id)),
-            song_id: optional(input.song_id),
-            artist_id: optional(input.artist_id),
-            member_id: nullable(input.member_id),
-            role: optional_string(input.role),
-            alias: nullable_string(input.alias),
-            r#as: nullable_string(input.r#as),
-            ..Default::default()
+        let staff = match staff {
+            Some(staff) => SongStaff::update_or_create(SongStaff::id.eq(staff.id), values).await?,
+            None => values.await?,
         };
-
-        let staff = staff.save(&ctx.db).await?.try_into_model()?;
-
-        if let Some(old_staff) = old_staff {
-            events::dispatch(
-                ctx,
-                SongStaffUpdated {
-                    old_staff: old_staff,
-                    new_staff: staff.clone(),
-                    user: Some(user.clone()),
-                },
-            )
-            .await;
-        } else {
-            events::dispatch(
-                ctx,
-                SongStaffCreated {
-                    staff: staff.clone(),
-                    user: Some(user.clone()),
-                },
-            )
-            .await;
-        }
 
         Ok(staff)
     }
 
-    pub async fn delete(
-        ctx: &AppContext,
-        staff: song_staff::Model,
-        user: &CurrentUser,
-    ) -> Result<(), AppError> {
-        events::dispatch(
-            ctx,
-            SongStaffDeleting {
-                staff: staff.clone(),
-                user: Some(user.clone()),
-            },
-        )
-        .await;
-
-        staff.delete(&ctx.db).await?;
+    pub async fn delete(staff: SongStaff, _user: &User) -> Result<(), AppError> {
+        staff.delete().await?;
 
         Ok(())
     }

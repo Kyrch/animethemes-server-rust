@@ -1,22 +1,19 @@
 use std::collections::HashMap;
 
 use async_graphql::dataloader::Loader;
-use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 
-use crate::entities::content::artist;
+use crate::models::content::Artist;
 
-pub struct ArtistLoader {
-    pub db: DatabaseConnection,
-}
+pub struct ArtistLoader {}
 
 impl Loader<u64> for ArtistLoader {
-    type Value = artist::Model;
-    type Error = sea_orm::DbErr;
+    type Value = Artist;
+    type Error = laravel::Error;
 
     async fn load(&self, keys: &[u64]) -> Result<HashMap<u64, Self::Value>, Self::Error> {
-        let models = artist::Entity::find()
-            .filter(artist::Column::Id.is_in(keys.iter().copied()))
-            .all(&self.db)
+        let models = Artist::query()
+            .filter(Artist::id.is_in(keys.iter().copied()))
+            .get()
             .await?;
 
         Ok(models.into_iter().map(|model| (model.id, model)).collect())

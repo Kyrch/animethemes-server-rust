@@ -1,12 +1,10 @@
-use async_graphql::dataloader::DataLoader;
 use async_graphql::{ComplexObject, Context, Result, SimpleObject};
 
-use crate::entities::auth::user;
 use crate::graphql::enums::sort::list::playlist_sort::PlaylistSort;
-use crate::graphql::loaders::auth::user::user_playlists::{
-    UserPlaylistsLoader, UserPlaylistsLoaderKey,
-};
+use crate::graphql::loaders::auth::user::user_playlists::{UserPlaylistsLoader, UserPlaylistsLoaderKey};
+use crate::graphql::loaders::loaders::SharedDataLoader;
 use crate::graphql::types::list::playlist::Playlist;
+use crate::models::auth::User as UserModel;
 
 /// Represents an Themes account.
 #[derive(SimpleObject)]
@@ -18,8 +16,8 @@ pub struct User {
     pub name: String,
 }
 
-impl From<user::Model> for User {
-    fn from(model: user::Model) -> Self {
+impl From<UserModel> for User {
+    fn from(model: UserModel) -> Self {
         Self {
             id: model.id,
             name: model.name,
@@ -29,12 +27,8 @@ impl From<user::Model> for User {
 
 #[ComplexObject]
 impl User {
-    async fn playlists(
-        &self,
-        ctx: &Context<'_>,
-        sort: Option<Vec<PlaylistSort>>,
-    ) -> Result<Vec<Playlist>> {
-        let loader = ctx.data_unchecked::<DataLoader<UserPlaylistsLoader>>();
+    async fn playlists(&self, ctx: &Context<'_>, sort: Option<Vec<PlaylistSort>>) -> Result<Vec<Playlist>> {
+        let loader = ctx.data_unchecked::<SharedDataLoader<UserPlaylistsLoader>>();
 
         let models = loader
             .load_one(UserPlaylistsLoaderKey::new(self.id, sort))

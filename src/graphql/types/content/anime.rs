@@ -1,35 +1,26 @@
 use async_graphql::connection::{Connection, Edge, EmptyFields};
-use async_graphql::dataloader::DataLoader;
 use async_graphql::{ComplexObject, Context, Result, SimpleObject};
 
-use crate::entities::content::anime::{self};
 use crate::enums::LocalizedEnum;
-use crate::enums::content::animeformat::AnimeFormat;
-use crate::enums::content::animeseason::AnimeSeason;
+use crate::enums::content::{AnimeFormat, AnimeSeason};
 use crate::graphql::loaders::content::anime::anime_images::AnimeImagesLoader;
 use crate::graphql::loaders::content::anime::anime_resources::AnimeResourcesLoader;
 use crate::graphql::loaders::content::anime::anime_series::AnimeSeriesLoader;
 use crate::graphql::loaders::content::anime::anime_studios::AnimeStudiosLoader;
 use crate::graphql::loaders::content::anime::anime_synonyms::AnimeSynonymsLoader;
 use crate::graphql::loaders::content::anime::anime_themes::ThemesLoader;
-use crate::graphql::types::content::anime_series::{
-    AnimeSeriesConnection, AnimeSeriesEdge, AnimeSeriesEdgeFields,
-};
-use crate::graphql::types::content::anime_studios::{
-    AnimeStudioConnection, AnimeStudioEdge, AnimeStudioEdgeFields,
-};
+use crate::graphql::loaders::loaders::SharedDataLoader;
+use crate::graphql::types::content::anime_series::{AnimeSeriesConnection, AnimeSeriesEdge, AnimeSeriesEdgeFields};
+use crate::graphql::types::content::anime_studios::{AnimeStudioConnection, AnimeStudioEdge, AnimeStudioEdgeFields};
 use crate::graphql::types::content::image::Image;
-use crate::graphql::types::content::imageable::{
-    ImageableConnection, ImageableEdge, ImageableEdgeFields,
-};
+use crate::graphql::types::content::imageable::{ImageableConnection, ImageableEdge, ImageableEdgeFields};
 use crate::graphql::types::content::resource::ExternalResource;
-use crate::graphql::types::content::resourceable::{
-    ResourceableConnection, ResourceableEdge, ResourceableEdgeFields,
-};
+use crate::graphql::types::content::resourceable::{ResourceableConnection, ResourceableEdge, ResourceableEdgeFields};
 use crate::graphql::types::content::series::Series;
 use crate::graphql::types::content::studio::Studio;
 use crate::graphql::types::content::synonym::Synonym;
 use crate::graphql::types::content::theme::Theme;
+use crate::models::content::Anime as AnimeModel;
 
 #[derive(SimpleObject)]
 pub struct AnimeTitle {
@@ -38,8 +29,8 @@ pub struct AnimeTitle {
     native: Option<String>,
 }
 
-impl From<&anime::Model> for AnimeTitle {
-    fn from(model: &anime::Model) -> Self {
+impl From<&AnimeModel> for AnimeTitle {
+    fn from(model: &AnimeModel) -> Self {
         Self {
             romaji: model.title.clone(),
             english: model.title_english.clone(),
@@ -82,7 +73,7 @@ impl Anime {
     }
 
     async fn synonyms(&self, ctx: &Context<'_>) -> Result<Vec<Synonym>> {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeSynonymsLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeSynonymsLoader>>();
 
         let models = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -90,7 +81,7 @@ impl Anime {
     }
 
     async fn themes(&self, ctx: &Context<'_>) -> Result<Vec<Theme>> {
-        let loader = ctx.data_unchecked::<DataLoader<ThemesLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<ThemesLoader>>();
 
         let models = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -101,17 +92,8 @@ impl Anime {
     async fn images(
         &self,
         ctx: &Context<'_>,
-    ) -> Result<
-        Connection<
-            u64,
-            Image,
-            EmptyFields,
-            ImageableEdgeFields,
-            ImageableConnection,
-            ImageableEdge,
-        >,
-    > {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeImagesLoader>>();
+    ) -> Result<Connection<u64, Image, EmptyFields, ImageableEdgeFields, ImageableConnection, ImageableEdge>> {
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeImagesLoader>>();
 
         let models = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -133,7 +115,7 @@ impl Anime {
     }
 
     async fn images_v2(&self, ctx: &Context<'_>) -> Result<Vec<Image>> {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeImagesLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeImagesLoader>>();
 
         let models = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -154,7 +136,7 @@ impl Anime {
             ResourceableEdge,
         >,
     > {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeResourcesLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeResourcesLoader>>();
 
         let models = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -176,7 +158,7 @@ impl Anime {
     }
 
     async fn resources_v2(&self, ctx: &Context<'_>) -> Result<Vec<ExternalResource>> {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeResourcesLoader>>();
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeResourcesLoader>>();
 
         let models = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -186,17 +168,9 @@ impl Anime {
     async fn series(
         &self,
         ctx: &Context<'_>,
-    ) -> Result<
-        Connection<
-            u64,
-            Series,
-            EmptyFields,
-            AnimeSeriesEdgeFields,
-            AnimeSeriesConnection,
-            AnimeSeriesEdge,
-        >,
-    > {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeSeriesLoader>>();
+    ) -> Result<Connection<u64, Series, EmptyFields, AnimeSeriesEdgeFields, AnimeSeriesConnection, AnimeSeriesEdge>>
+    {
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeSeriesLoader>>();
 
         let rows = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -220,17 +194,9 @@ impl Anime {
     async fn studios(
         &self,
         ctx: &Context<'_>,
-    ) -> Result<
-        Connection<
-            u64,
-            Studio,
-            EmptyFields,
-            AnimeStudioEdgeFields,
-            AnimeStudioConnection,
-            AnimeStudioEdge,
-        >,
-    > {
-        let loader = ctx.data_unchecked::<DataLoader<AnimeStudiosLoader>>();
+    ) -> Result<Connection<u64, Studio, EmptyFields, AnimeStudioEdgeFields, AnimeStudioConnection, AnimeStudioEdge>>
+    {
+        let loader = ctx.data_unchecked::<SharedDataLoader<AnimeStudiosLoader>>();
 
         let rows = loader.load_one(self.id).await?.unwrap_or_default();
 
@@ -252,8 +218,8 @@ impl Anime {
     }
 }
 
-impl From<anime::Model> for Anime {
-    fn from(model: anime::Model) -> Self {
+impl From<AnimeModel> for Anime {
+    fn from(model: AnimeModel) -> Self {
         let title = AnimeTitle::from(&model);
         Self {
             id: model.id,

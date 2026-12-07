@@ -1,9 +1,10 @@
 use async_graphql::{ComplexObject, Result, SimpleObject};
+use laravel::time::Timestamp;
 
-use crate::entities::content::image::{self};
 use crate::enums::LocalizedEnum;
-use crate::enums::content::imagefacet::ImageFacet;
+use crate::enums::content::ImageFacet;
 use crate::graphql::utils::format_datetime;
+use crate::models::content::Image as ImageModel;
 
 /// Represents a visual component for another resource such as an anime or artist.
 ///
@@ -22,34 +23,28 @@ pub struct Image {
     /// The URL to stream the file from storage
     pub link: String,
     /// Used to sort the images scoped by their entity
-    pub depth: i32,
+    pub depth: i64,
 
     #[graphql(skip)]
-    pub created_at: time::OffsetDateTime,
+    pub created_at: Timestamp,
     #[graphql(skip)]
-    pub updated_at: time::OffsetDateTime,
+    pub updated_at: Timestamp,
 }
 
 #[ComplexObject]
 impl Image {
     /// The date that the resource was created
-    async fn created_at(
-        &self,
-        #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String,
-    ) -> Result<String> {
+    async fn created_at(&self, #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String) -> Result<String> {
         format_datetime(&self.created_at, &format)
     }
 
-    async fn updated_at(
-        &self,
-        #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String,
-    ) -> Result<String> {
+    async fn updated_at(&self, #[graphql(default = "%Y-%m-%d %H:%M:%S")] format: String) -> Result<String> {
         format_datetime(&self.updated_at, &format)
     }
 }
 
-impl From<image::Model> for Image {
-    fn from(model: image::Model) -> Self {
+impl From<ImageModel> for Image {
+    fn from(model: ImageModel) -> Self {
         Self {
             id: model.id,
             facet: model.facet,

@@ -1,6 +1,6 @@
 use async_graphql::SimpleObject;
 
-use crate::entities::content::themegroup;
+use crate::models::content::ThemeGroup as ThemeGroupModel;
 
 /// Represents the group that accompanies a Theme.
 ///For example, English Version is the group for english dubbed Theme.For example, Staple Stable is the song for the Bakemonogatari OP1 Theme.
@@ -14,8 +14,8 @@ pub struct ThemeGroup {
     pub slug: String,
 }
 
-impl From<themegroup::Model> for ThemeGroup {
-    fn from(model: themegroup::Model) -> Self {
+impl From<ThemeGroupModel> for ThemeGroup {
+    fn from(model: ThemeGroupModel) -> Self {
         Self {
             id: model.id,
             name: model.name,

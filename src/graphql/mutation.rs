@@ -24,10 +24,7 @@ use crate::graphql::mutations::user::favorite::FavoriteMutation;
 use crate::graphql::mutations::user::watch::WatchMutation;
 
 #[derive(MergedObject, Default)]
-pub struct AdminMutations(
-    AnnouncementMutation,
-    FeaturedThemeMutation,
-);
+pub struct AdminMutations(AnnouncementMutation, FeaturedThemeMutation);
 
 #[derive(MergedObject, Default)]
 pub struct ContentMutations(
@@ -48,16 +45,10 @@ pub struct ContentMutations(
 );
 
 #[derive(MergedObject, Default)]
-pub struct ListMutations(
-    PlaylistMutation,
-    PlaylistTrackMutation,
-);
+pub struct ListMutations(PlaylistMutation, PlaylistTrackMutation);
 
 #[derive(MergedObject, Default)]
-pub struct UserMutations(
-    FavoriteMutation,
-    WatchMutation,
-);
+pub struct UserMutations(FavoriteMutation, WatchMutation);
 
 #[derive(MergedObject, Default)]
 pub struct Mutation(

@@ -1,4 +1,5 @@
 use async_graphql::{Context, MergedObject, Object, Result};
+use laravel::auth::Auth;
 
 use crate::graphql::queries::admin::announcement::AnnouncementQuery;
 use crate::graphql::queries::admin::featuredtheme::FeaturedThemeQuery;
@@ -16,7 +17,7 @@ use crate::graphql::queries::list::playlist::PlaylistQuery;
 use crate::graphql::queries::search::SearchQuery;
 use crate::graphql::types::auth::me::Me;
 use crate::graphql::types::auth::permissions::Permissions;
-use crate::middlewares::current_user::CurrentUser;
+use crate::models::auth::User;
 
 #[derive(MergedObject, Default)]
 pub struct Query(
@@ -43,11 +44,11 @@ struct RootQuery;
 #[Object]
 impl RootQuery {
     async fn me(&self, ctx: &Context<'_>) -> Result<Option<Me>> {
-        let Some(user) = ctx.data_opt::<CurrentUser>() else {
+        let Some(user) = ctx.data::<Auth<User>>()?.user().await? else {
             return Ok(None);
         };
 
-        Ok(Some(Me::from(user.user.clone())))
+        Ok(Some(Me::from(user)))
     }
 
     async fn permissions(&self, _ctx: &Context<'_>) -> Permissions {

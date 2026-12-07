@@ -1,1 +1,3 @@
-pub mod pageroletype;
+mod pageroletype;
+
+pub use pageroletype::PageRoleType;

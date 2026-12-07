@@ -1,0 +1,19 @@
+mod anime;
+mod artist;
+mod entry;
+mod playlist;
+mod series;
+mod song;
+mod studio;
+mod theme;
+mod video;
+
+pub use anime::AnimeDocument;
+pub use artist::ArtistDocument;
+pub use entry::EntryDocument;
+pub use playlist::PlaylistDocument;
+pub use series::SeriesDocument;
+pub use song::SongDocument;
+pub use studio::StudioDocument;
+pub use theme::ThemeDocument;
+pub use video::VideoDocument;
