@@ -1,12 +1,9 @@
-use laravel::http::{Next, Request, Response, middleware};
+use laravel::{config::Section, http::{Next, Request, Response, middleware}};
 
 use crate::config::client::ClientConfig;
 
 #[middleware]
-pub async fn trusted_origin(mut request: Request, next: Next) -> Response {
-    let config = laravel::config();
-    let config = config.section::<ClientConfig>();
-
+pub async fn trusted_origin(config: Section<ClientConfig>, mut request: Request, next: Next) -> Response {
     let trusted = request.header("origin") == Some(&config.client_url);
 
     if !trusted {
